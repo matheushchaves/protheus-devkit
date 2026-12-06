@@ -44,7 +44,7 @@ Você também deve ter o Docker instalado em sua máquina. Você pode baixar e i
 - `releases/`: um `.env` por release do Protheus com as tags das imagens.
 - `config/appserver.ini` e `config/pgadmin-servers.json`: configurações montadas nos containers.
 - `start.sh` (macOS/Linux) e `start.ps1` (Windows): geram o `.env` e o `dbaccess.ini` e sobem o ambiente.
-- `includes/`: arquivos `.ch` do Protheus para compilação.
+- `includes/`: includes oficiais (`.ch` e `.th`) para compilação. Vêm da imagem do analisador oficial (`ANALISADOR_TAG` em `ferramentas/ia.env`; versão de fevereiro de 2025). Para atualizar depois de trocar a tag: `docker run --rm --platform linux/amd64 -u "$(id -u):$(id -g)" -v "$PWD/includes:/out" --entrypoint sh totvsengpro/advpl-tlpp-code-analyzer:<tag> -c 'cp /bin/includes_padrao/* /out/'`.
 - `templates/`: pontos de partida para projetos novos.
   - `po-ui/`: app Angular 21 + PO UI 21 + `protheus-lib-core` 21, com o fonte `protheus/dkpoui.tlpp`, que abre o app com `FWCallApp`.
   - `cria-projeto` (`.sh` e `.ps1`): cria um projeto novo a partir do template PO UI em `projetos/` (veja "Telas web com PO UI").
