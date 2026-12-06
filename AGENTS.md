@@ -12,7 +12,7 @@ Kit de desenvolvimento Protheus (ADVPL/TLPP e PO UI) com ambiente Docker local. 
 
 | Caminho | Conteúdo |
 |---|---|
-| `docker-compose.yml`, `start.*`, `releases/`, `config/` | Ambiente Docker (license, Postgres, DBAccess, appserver, pgAdmin) |
+| `docker-compose.yml`, `start.*`, `releases/`, `config/` | Ambiente Docker (license, Postgres, DBAccess, appserver, pgAdmin; Smart View opcional) |
 | `includes/` | Arquivos `.ch`/`.th` usados na compilação |
 | `templates/` | Pontos de partida: `po-ui/` (Angular 21 + `FWCallApp`) e `cria-projeto` |
 | `projetos/` | Projetos criados pelo `cria-projeto` (fora do git do devkit) |
@@ -29,6 +29,7 @@ Kit de desenvolvimento Protheus (ADVPL/TLPP e PO UI) com ambiente Docker local. 
 | Appserver TCP (compilação) | `localhost:1234` |
 | REST | http://localhost:8081/rest |
 | Postgres | `localhost:5432`, banco `protheus`, empresa `99` |
+| Smart View (opcional) | http://smartview.localhost:7017; sobe com `./start.sh --com-smartview`; configuração no README ("Relatórios com Smart View"); `ferramentas/liga-smartview.sh` liga ao Protheus |
 
 ## Ciclo de trabalho
 

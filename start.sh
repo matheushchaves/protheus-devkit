@@ -1,11 +1,21 @@
 #!/usr/bin/env bash
 # Sobe o ambiente Protheus em Docker no macOS ou Linux.
-# Uso: ./start.sh [release]      (padrão: 2510; opções: ls releases/)
+# Uso: ./start.sh [release] [--com-smartview]
+#   release          padrão: 2510; opções: ls releases/
+#   --com-smartview  sobe também o TOTVS Smart View (README, seção Smart View)
 set -euo pipefail
 
 cd "$(dirname "$0")"
 
-RELEASE="${1:-2510}"
+RELEASE="2510"
+COM_SMARTVIEW=0
+for arg in "$@"; do
+    case "$arg" in
+        --com-smartview) COM_SMARTVIEW=1 ;;
+        -*) echo "Opção desconhecida: $arg" >&2; exit 2 ;;
+        *) RELEASE="$arg" ;;
+    esac
+done
 RELEASE_FILE="releases/${RELEASE}.env"
 if [[ ! -f "$RELEASE_FILE" ]]; then
     echo "Release '$RELEASE' desconhecida. Disponíveis: $(cd releases && ls *.env | sed "s/\.env$//" | tr "\n" " ")" >&2
@@ -39,6 +49,10 @@ fi
 
 # 2. Release escolhida -> .env lido pelo docker-compose.yml
 cp "$RELEASE_FILE" .env
+if [[ $COM_SMARTVIEW -eq 1 ]]; then
+    # Com o perfil no .env, todo "docker compose" seguinte (stop, start, ps, logs) inclui o Smart View.
+    printf '\nCOMPOSE_PROFILES=smartview\n' >> .env
+fi
 # shellcheck disable=SC1090
 source .env
 echo "Protheus 12.1.$RELEASE -> postgres $POSTGRES_TAG | dbaccess $DBACCESS_TAG | appserver $APPSERVER_TAG | license $LICENSE_TAG"
@@ -74,5 +88,8 @@ mv -f dbaccess.ini.tmp dbaccess.ini
 "${COMPOSE[@]}" up -d
 
 echo
-echo "Pronto. Protheus Web: http://localhost:8080  |  REST: http://localhost:8081/REST  |  pgAdmin: http://localhost:5050"
+echo "Pronto. Protheus Web: http://localhost:1234/webapp/  |  REST: http://localhost:8081/rest  |  pgAdmin: http://localhost:5050"
+if [[ $COM_SMARTVIEW -eq 1 ]]; then
+    echo "Smart View: assistente em http://localhost:7019, depois ferramentas/liga-smartview.sh  |  uso: http://smartview.localhost:7017 (README, seção Smart View)"
+fi
 echo "Acompanhe a carga inicial do dicionário com: ${COMPOSE[*]} exec appserver tail -f /opt/totvs/appserver/console.log"

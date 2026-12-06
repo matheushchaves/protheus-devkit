@@ -1,7 +1,9 @@
 param(
     # Release do Protheus: nome de um arquivo em releases/ (ex.: 2510, 2410, 2310, 2210).
     # O RPO (tttm120.rpo) e o dicionario (sxsbra.txt, sx2.unq) na raiz precisam ser DA MESMA release.
-    [string]$Release = "2510"
+    [string]$Release = "2510",
+    # Sobe tambem o TOTVS Smart View (http://localhost:7019 e :7017).
+    [switch]$ComSmartView
 )
 # Sobe o ambiente Protheus em Docker. Feito para o Windows (PowerShell 5.1+),
 # mas tambem roda com PowerShell 7 no macOS/Linux. Nesses sistemas, ./start.sh faz o mesmo.
@@ -43,6 +45,10 @@ $useComposeV2 = ($LASTEXITCODE -eq 0)
 
 # 2. Release escolhida -> .env lido pelo docker-compose.yml
 Copy-Item -Force $releaseFile ".env"
+if ($ComSmartView) {
+    # Com o perfil no .env, todo "docker compose" seguinte (stop, start, ps, logs) inclui o Smart View.
+    Add-Content -Path ".env" -Value "`nCOMPOSE_PROFILES=smartview"
+}
 $img = @{}
 foreach ($linha in Get-Content ".env") {
     if ($linha -match '^\s*([A-Z_]+)=(.*)$') { $img[$Matches[1]] = $Matches[2].Trim() }
@@ -81,5 +87,8 @@ if ($useComposeV2) { docker compose up -d } else { docker-compose up -d }
 if ($LASTEXITCODE -ne 0) { throw "Falha ao subir os containers." }
 
 Write-Host ""
-Write-Host "Pronto. Protheus Web: http://localhost:8080  |  REST: http://localhost:8081/REST  |  pgAdmin: http://localhost:5050"
+Write-Host "Pronto. Protheus Web: http://localhost:1234/webapp/  |  REST: http://localhost:8081/rest  |  pgAdmin: http://localhost:5050"
+if ($ComSmartView) {
+    Write-Host "Smart View: assistente em http://localhost:7019, depois ferramentas/liga-smartview.ps1  |  uso: http://smartview.localhost:7017 (README, secao Smart View)"
+}
 Write-Host "Acompanhe a carga inicial do dicionario com: docker compose exec appserver tail -f /opt/totvs/appserver/console.log"

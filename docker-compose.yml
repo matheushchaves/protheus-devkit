@@ -37,6 +37,10 @@ services:
       - './custom/:/opt/totvs/protheus/custom'
       - './sx2.unq:/opt/totvs/protheus/protheus_data/systemload/sx2.unq'
       - './sxsbra.txt:/opt/totvs/protheus/protheus_data/systemload/sxsbra.txt'
+    # Smart View: o Protheus e o navegador usam a mesma URL pública (http://smartview.localhost:7017).
+    # No navegador, *.localhost é 127.0.0.1; aqui dentro, o nome aponta para a máquina hospedeira.
+    extra_hosts:
+      - 'smartview.localhost:host-gateway'
     ports:
       - '8080:8080'
       - '1234:1234'
@@ -54,5 +58,52 @@ services:
       - './config/pgadmin-servers.json:/pgadmin4/servers.json'
       - './pgadmin4/storage:/var/lib/pgadmin/storage'
 
-#volumes:
+  # TOTVS Smart View (opcional): ./start.sh --com-smartview ou ./start.ps1 -ComSmartView.
+  # Imagem da comunidade (não há imagem oficial). O agente (7019) instala o servidor (7017)
+  # a partir do feed da TOTVS na primeira configuração.
+  # O SQLite oferecido pelo assistente não roda nesta imagem (glibc antiga): use o Postgres da
+  # stack. Este serviço cria o banco "smartview" (só se ele não existir) e termina.
+  smartview-db:
+    image: 'totvsengpro/postgres-dev:${POSTGRES_TAG:?Rode ./start.sh ou ./start.ps1 para gerar o .env}'
+    platform: linux/amd64
+    profiles: ['smartview']
+    depends_on:
+      - postgres-db
+    environment:
+      - PGHOST=postgres-db
+      - PGUSER=postgres
+      - PGPASSWORD=postgres
+    entrypoint: ['bash', '-c']
+    command:
+      - |
+        export PATH="$$(echo /usr/lib/postgresql/*/bin):$$PATH"
+        until pg_isready -q; do sleep 2; done
+        psql -tAc "SELECT 1 FROM pg_database WHERE datname = 'smartview'" | grep -q 1 \
+          || psql -c 'CREATE DATABASE smartview'
+    restart: 'no'
+
+  smartview:
+    image: 'juliansantosinfo/totvs_smartview:${SMARTVIEW_TAG:-3.9.0.4558336}'
+    platform: linux/amd64
+    profiles: ['smartview']
+    # O agente usa o hostname como URL pública ao registrar o Smart View no Protheus.
+    hostname: smartview.localhost
+    depends_on:
+      appserver:
+        condition: service_started
+      smartview-db:
+        condition: service_completed_successfully
+    environment:
+      - TZ=America/Sao_Paulo
+      # Sem isto, o servidor do Smart View (.NET) dá segmentation fault sob o QEMU (Mac Apple Silicon).
+      # Desliga só a proteção W^X do .NET; em ambiente de desenvolvimento não tem efeito prático.
+      - DOTNET_EnableWriteXorExecute=0
+    volumes:
+      - 'smartview-data:/totvs/smartview'
+    ports:
+      - '7017:7017'
+      - '7019:7019'
+
+volumes:
+  smartview-data:
 #  postgresdata:
