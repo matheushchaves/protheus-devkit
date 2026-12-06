@@ -16,7 +16,7 @@ Kit de desenvolvimento Protheus (ADVPL/TLPP e PO UI) com ambiente Docker local. 
 | `includes/` | Arquivos `.ch`/`.th` usados na compilação |
 | `templates/` | Pontos de partida: `po-ui/` (Angular 21 + `FWCallApp`) e `cria-projeto` |
 | `projetos/` | Projetos criados pelo `cria-projeto` (fora do git do devkit) |
-| `ferramentas/` | Scripts para agentes (`compila`, `analisa`, `sql`, `logs`...) e utilitários (`TIDev.prw`, `dbmonitor.exe`) |
+| `ferramentas/` | Scripts para agentes (`compila`, `analisa`, `sql`, `logs`, `testa-tir`...) e utilitários (`TIDev.prw`, `dbmonitor.exe`) |
 | `exemplos/` | Exemplos comentados (em breve) |
 
 ## Ambiente
@@ -47,6 +47,10 @@ Use os scripts de `ferramentas/`. No Windows, use as versões `.ps1` com as mesm
 5. **Consulte o banco e o dicionário** (somente leitura): `ferramentas/sql.sh "<SELECT ...>"`
    - Tabelas de dicionário sem sufixo: `sx2`, `sx3`, `six`, `sx6`, `sx7`, `sx9`, `sxb`...
    - Sempre filtre `d_e_l_e_t_ = ' '`; colunas em minúsculas. As consultas da skill `data-dictionary-lookup` funcionam como estão.
+6. **Teste a interface** (quando pedirem teste TIR): `ferramentas/testa-tir.sh <ROTINA>TESTSUITE.py`
+   - Gere os arquivos com a skill `tir-test-generator`. No `Setup`, use empresa `99` e filial `01`: `Setup('SIGAMDI', <data>, '99', '01')`.
+   - O script completa o `config.json` (endereço, ambiente, usuário, senha). Não grave senha nele.
+   - Falhou? Veja `saida.txt`, `log/` e `capturas/` em `ferramentas/.testa-tir/`. No Mac, cada teste leva minutos (navegador emulado).
 
 ## Regras deste repositório
 
