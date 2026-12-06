@@ -51,6 +51,7 @@ Você também deve ter o Docker instalado em sua máquina. Você pode baixar e i
 - `projetos/`: projetos criados pelo `cria-projeto` (ignorada pelo git; cada projeto tem o seu próprio git).
 - `ferramentas/`: utilitários de desenvolvimento.
   - `prepara-ia`, `compila`, `sql`, `logs` (`.sh` e `.ps1`): recursos para agentes de IA (veja "Desenvolvendo com IA").
+  - `analisa` (`.sh` e `.ps1`): analisador de código oficial da TOTVS, com as regras SonarQube (veja "Desenvolvendo com IA").
   - `liga-smartview` (`.sh` e `.ps1`): liga o Smart View ao Protheus (veja "Relatórios com Smart View").
   - `TIDev.prw`: ferramenta de desenvolvimento dentro do Protheus (atalho `Alt+S`).
   - `dbmonitor.exe`: monitor do DBAccess (Windows).
@@ -128,9 +129,12 @@ O repositório já vem preparado para agentes de IA (Claude Code, GitHub Copilot
 
 | Comando | O que faz |
 |---|---|
+| `ferramentas/analisa.sh <fonte\|pasta>...` | Analisa os fontes com o [analisador oficial da TOTVS](https://hub.docker.com/r/totvsengpro/advpl-tlpp-code-analyzer) (regras SonarQube). Sai com erro se houver apontamento `ERROR`. Não precisa do ambiente no ar. |
 | `ferramentas/compila.sh <fonte>...` | Converte para CP1252 se preciso e compila no appserver do Docker. Sai com erro se a compilação falhar. |
 | `ferramentas/sql.sh "<SELECT>"` | Consulta o banco em modo somente leitura. Dicionário sem sufixo: `sx2`, `sx3`, `six`... |
 | `ferramentas/logs.sh [--erros] [--linhas N]` | Mostra o `console.log` do appserver |
+
+> O `analisa` baixa a imagem do analisador (cerca de 470 MB) no primeiro uso e leva de 10 s a 1 min por chamada, conforme o tamanho dos fontes. Cada linha da saída tem o formato `fonte(linha) SEVERIDADE REGRA mensagem`. A explicação de cada regra está em https://sonar-rules.engpro.totvs.com.br. Em CI, a mesma imagem roda direto: `docker run --rm -v <pasta dos fontes>:/tmp totvsengpro/advpl-tlpp-code-analyzer:<tag>`.
 
 > Toda compilação com sucesso derruba o REST e o login do WebApp: é um comportamento do appserver em ambiente de teste ([TDN](https://tdn.totvs.com/x/TIp-Hw)). Por isso o `compila` reinicia o appserver no final. Para compilar vários fontes em sequência, passe todos de uma vez ou use `--sem-reinicio` e reinicie só no fim.
 
