@@ -52,6 +52,7 @@ Você também deve ter o Docker instalado em sua máquina. Você pode baixar e i
 - `ferramentas/`: utilitários de desenvolvimento.
   - `prepara-ia`, `compila`, `sql`, `logs` (`.sh` e `.ps1`): recursos para agentes de IA (veja "Desenvolvendo com IA").
   - `analisa` (`.sh` e `.ps1`): analisador de código oficial da TOTVS, com as regras SonarQube (veja "Desenvolvendo com IA").
+  - `testa-tir` (`.sh` e `.ps1`): roda testes de interface TIR contra o WebApp local (veja "Testes de interface com TIR").
   - `liga-smartview` (`.sh` e `.ps1`): liga o Smart View ao Protheus (veja "Relatórios com Smart View").
   - `TIDev.prw`: ferramenta de desenvolvimento dentro do Protheus (atalho `Alt+S`).
   - `dbmonitor.exe`: monitor do DBAccess (Windows).
@@ -133,6 +134,7 @@ O repositório já vem preparado para agentes de IA (Claude Code, GitHub Copilot
 | `ferramentas/compila.sh <fonte>...` | Converte para CP1252 se preciso e compila no appserver do Docker. Sai com erro se a compilação falhar. |
 | `ferramentas/sql.sh "<SELECT>"` | Consulta o banco em modo somente leitura. Dicionário sem sufixo: `sx2`, `sx3`, `six`... |
 | `ferramentas/logs.sh [--erros] [--linhas N]` | Mostra o `console.log` do appserver |
+| `ferramentas/testa-tir.sh <teste.py>` | Roda um teste de interface [TIR](https://github.com/totvs/tir) contra o WebApp local (veja "Testes de interface com TIR") |
 
 > O `analisa` baixa a imagem do analisador (cerca de 470 MB) no primeiro uso e leva de 10 s a 1 min por chamada, conforme o tamanho dos fontes. Cada linha da saída tem o formato `fonte(linha) SEVERIDADE REGRA mensagem`. A explicação de cada regra está em https://sonar-rules.engpro.totvs.com.br. Em CI, a mesma imagem roda direto: `docker run --rm -v <pasta dos fontes>:/tmp totvsengpro/advpl-tlpp-code-analyzer:<tag>`.
 
@@ -224,6 +226,21 @@ O TOTVS Smart View (relatórios, visões de dados e tabelas dinâmicas) é opcio
 - **Por que `smartview.localhost`:** o navegador e o Protheus precisam da mesma URL. No navegador, `*.localhost` é a sua máquina; no appserver, o compose aponta esse nome para a máquina hospedeira.
 - **No Mac:** a tela "Fim da configuração" mostra três erros. O assistente desiste antes de o servidor subir (emulado, ele leva cerca de 1 minuto). O passo 3 resolve.
 - **Dados:** o banco de demonstração está quase vazio. Visões e relatórios rodam, mas voltam sem linhas até você cadastrar dados.
+
+---
+
+## Testes de interface com TIR
+
+O [TIR](https://github.com/totvs/tir) (TOTVS Interface Robot) testa telas do WebApp com scripts Python. O `testa-tir` roda a imagem oficial (`totvsengpro/tir`) na rede do Docker, com Firefox sem janela, contra o seu Protheus local.
+
+1. Escreva o teste no padrão da skill oficial `tir-test-generator` (`<ROTINA>TESTCASE.py` e `<ROTINA>TESTSUITE.py`). Use `Setup('SIGAMDI', <data>, '99', '01')`: empresa `99`, filial `01`.
+2. Rode: `ferramentas/testa-tir.sh <pasta>/<ROTINA>TESTSUITE.py` (Windows: `.ps1`).
+3. Veja o resultado: o script sai com código 1 se algum teste falhar. Em `ferramentas/.testa-tir/` ficam a saída completa (`saida.txt`), o log do TIR (`log/`) e as capturas de tela (`capturas/`).
+
+- **config.json:** o `testa-tir` grava endereço, ambiente, usuário, senha (do `.env.local`) e o tipo de tela de login. Os outros campos do seu `config.json` (`TimeOut`, `DebugLog`...) continuam valendo. Não grave senha nele.
+- **Exemplo:** `ferramentas/testes/tir/DKSMOKETESTCASE.py` entra no Protheus e abre o cadastro de produtos (`MATA010`).
+- **Senha vazia:** a tela de login da 2410 em diante não aceita senha vazia. Se o `admin` não tiver senha, o `testa-tir` digita um espaço, como no login manual.
+- **No Mac:** a imagem só existe para `linux/amd64`, então o Firefox roda emulado. O exemplo leva cerca de 4 minutos (login e abertura do `MATA010`). No Windows e no Linux, roda na velocidade normal.
 
 ---
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Verifica os recursos de IA do protheus-devkit contra o ambiente Docker local.
 #
-# Uso: ferramentas/testes/verifica-ia.sh [prepara] [compila] [sql] [logs] [mcp] [analisa] [smartview]
-#      (sem argumentos, roda todos menos smartview, que exige o perfil do Smart View)
+# Uso: ferramentas/testes/verifica-ia.sh [prepara] [compila] [sql] [logs] [mcp] [analisa] [tir] [smartview]
+#      (sem argumentos, roda todos menos tir, que é lento, e smartview, que exige o perfil do Smart View)
 # Com PWSH=<caminho do pwsh>, testa os scripts .ps1 em vez dos .sh.
 #
 # Pré-requisitos: ambiente no ar (./start.sh) e, se o admin tiver senha, .env.local preenchido.
@@ -190,6 +190,26 @@ caso_analisa() {
     rm -rf "$dir"
 }
 
+# Só roda pedido pelo nome: o teste com navegador leva minutos (no Mac, emulado).
+caso_tir() {
+    echo "== testa-tir"
+    local testes="$AQUI/tir" senha_falsa="verifica-tir-senha-falsa-3Wd" saida
+    saida="$(PROTHEUS_PASSWORD="$senha_falsa" ferramenta testa-tir "$testes/DKCONFIGTESTSUITE.py" 2>&1)"
+    checa "teste sem navegador passa" test $? -eq 0
+    checa "config.json com o endereço do devkit" grep -qF "URL=http://appserver:1234/webapp/" <<< "$saida"
+    checa "senha mascarada na saída" grep -qF "SENHA=***" <<< "$saida"
+    checa "senha nunca aparece na saída" bash -c '! grep -qF -- "$1" <<< "$2"' _ "$senha_falsa" "$saida"
+
+    ferramenta testa-tir "$testes/DKFALHATESTSUITE.py" >/dev/null 2>&1
+    checa "falha no runner do TESTSUITE sai com código 1" test $? -eq 1
+    ferramenta testa-tir "$testes/nada.py" >/dev/null 2>&1
+    checa "arquivo inexistente recusado (código 2)" test $? -eq 2
+
+    saida="$(ferramenta testa-tir "$testes/DKSMOKETESTCASE.py" 2>&1)"
+    checa "login no WebApp e abertura do MATA010" test $? -eq 0
+    checa "log do TIR gravado" bash -c 'find "$1/ferramentas/.testa-tir/log" -type f | grep -q .' _ "$RAIZ"
+}
+
 # Só roda pedido pelo nome (exige ./start.sh --com-smartview e o assistente concluído).
 caso_smartview() {
     echo "== liga-smartview"
@@ -243,7 +263,7 @@ casos=("$@")
 [[ ${#casos[@]} -eq 0 ]] && casos=(prepara compila sql logs mcp analisa)
 for c in "${casos[@]}"; do
     case "$c" in
-        prepara|compila|sql|logs|mcp|analisa|smartview) "caso_$c" ;;
+        prepara|compila|sql|logs|mcp|analisa|tir|smartview) "caso_$c" ;;
         *) echo "Caso desconhecido: $c" >&2; exit 2 ;;
     esac
 done

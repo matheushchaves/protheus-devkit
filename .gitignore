@@ -25,3 +25,4 @@ dbmonitor.ini
 /.env.local
 /ferramentas/.tds-ls/
 /ferramentas/.analisa/
+/ferramentas/.testa-tir/
