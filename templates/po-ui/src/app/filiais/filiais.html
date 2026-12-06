@@ -1,0 +1,6 @@
+<po-page-default p-title="Filiais do usuário">
+  @if (erro()) {
+    <p class="po-font-text">{{ erro() }}</p>
+  }
+  <po-table [p-columns]="colunas" [p-items]="itens()" [p-loading]="carregando()" [p-striped]="true"></po-table>
+</po-page-default>

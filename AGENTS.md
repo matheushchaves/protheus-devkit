@@ -14,7 +14,8 @@ Kit de desenvolvimento Protheus (ADVPL/TLPP e PO UI) com ambiente Docker local. 
 |---|---|
 | `docker-compose.yml`, `start.*`, `releases/`, `config/` | Ambiente Docker (license, Postgres, DBAccess, appserver, pgAdmin) |
 | `includes/` | Arquivos `.ch`/`.th` usados na compilação |
-| `templates/` | Pontos de partida (PO UI com `FWCallApp`) |
+| `templates/` | Pontos de partida: `po-ui/` (Angular 21 + `FWCallApp`) e `cria-projeto` |
+| `projetos/` | Projetos criados pelo `cria-projeto` (fora do git do devkit) |
 | `ferramentas/` | Scripts para agentes e utilitários (`TIDev.prw`, `dbmonitor.exe`) |
 | `exemplos/` | Exemplos comentados (em breve) |
 
@@ -24,7 +25,7 @@ Kit de desenvolvimento Protheus (ADVPL/TLPP e PO UI) com ambiente Docker local. 
 |---|---|
 | Release padrão | 12.1.2510 (`releases/2510.env`) |
 | Ambiente (environment) | `environment` |
-| WebApp | http://localhost:8080 (programa `SIGAMDI` ou `SIGACFG`) |
+| WebApp | http://localhost:1234/webapp/ (porta multiprotocolo; programa `SIGAMDI` ou `SIGACFG`) |
 | Appserver TCP (compilação) | `localhost:1234` |
 | REST | http://localhost:8081/rest |
 | Postgres | `localhost:5432`, banco `protheus`, empresa `99` |
@@ -50,4 +51,13 @@ Use os scripts de `ferramentas/`. No Windows, use as versões `.ps1` com as mesm
 - **Compilação:** só no Docker local, sempre pelo `ferramentas/compila`. A skill `advpl-tlpp-compile` (pelo VS Code) só deve ser usada se o usuário pedir o VS Code.
 - **Banco:** só leitura pelo `ferramentas/sql`. Mudança de dados ou de dicionário é feita pelo Protheus (SIGACFG) ou por código, nunca por SQL direto.
 - **Docker:** não rode `docker compose down`: o Postgres não tem volume e o banco seria apagado. Para reiniciar, use `docker compose restart appserver`.
-- **PO UI:** o template usa Angular 21 + PO UI 21 + `@totvs/protheus-lib-core` 21. Consulte a documentação pelo MCP `po-ui` (configurado em `.mcp.json` e `.vscode/mcp.json`).
+- **PO UI:** o template usa Angular 21 + PO UI 21 + `@totvs/protheus-lib-core` 21.1.4; não suba para o PO UI 22 (o `protheus-lib-core` não tem versão 22). Consulte a documentação pelo MCP `po-ui` (configurado em `.mcp.json` e `.vscode/mcp.json`).
+
+## Telas web (PO UI + FWCallApp)
+
+1. Novo projeto: `templates/cria-projeto.sh --nome <app> --funcao <FUNCAO> --instalar` (`.ps1` no Windows). Nome do app em minúsculas e hífen; função com até 8 caracteres, sem `U_`. Nomes repetidos se sobrescrevem no RPO.
+2. No projeto: `npm test`, `npm run test:publica`, `npm start` (proxy `/api` → REST do Docker, login do `.env.local`).
+3. Publicar: `npm run publica` (build → `dist/<app>.app` → `ferramentas/compila`).
+4. Regras do `FWCallApp` (o `publica` confere): `index.html` com `<base href="/">`, `public/assets/data/appconfig.json` com `"productLine": "Protheus"` e `"api_baseUrl": "/"`, rota `index.html`, nada de CDN.
+5. Requisições: use os serviços do `protheus-lib-core` ou `HttpClient` com caminhos `/api/...`; o interceptor da lib anexa token, endereço do REST e empresa/filial dentro do Protheus.
+6. O `FWCallApp` exige sessão logada: a User Function é chamada por item de menu, não como programa inicial do WebApp.

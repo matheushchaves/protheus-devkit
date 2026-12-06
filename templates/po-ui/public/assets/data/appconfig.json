@@ -1,0 +1,6 @@
+{
+  "name": "devkit-po-ui",
+  "version": "1.0.0",
+  "productLine": "Protheus",
+  "api_baseUrl": "/"
+}

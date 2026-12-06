@@ -61,7 +61,11 @@ foreach ($arquivo in $Arquivos) {
     if (-not (Test-Path -LiteralPath $arquivo -PathType Leaf)) { Write-Erro "Arquivo não encontrado: $arquivo"; exit 2 }
     $absoluto = (Resolve-Path -LiteralPath $arquivo).Path
     if ($absoluto.Contains(',') -or $absoluto.Contains(';')) { Write-Erro "Caminho com vírgula ou ponto e vírgula não é aceito: $absoluto"; exit 2 }
-    if (-not (ConvertTo-Cp1252 $absoluto)) { exit 1 }
+    # Só fontes ADVPL/TLPP mudam de encoding; recursos (.app, imagens, .html) vão como estão.
+    $extensoesFonte = @('.prw', '.prx', '.prg', '.tlpp', '.ch', '.th', '.aph', '.apw', '.ahu', '.apl', '.ppx', '.ppp')
+    if ($extensoesFonte -contains [IO.Path]::GetExtension($absoluto).ToLowerInvariant()) {
+        if (-not (ConvertTo-Cp1252 $absoluto)) { exit 1 }
+    }
     $fontes.Add($absoluto)
 }
 
