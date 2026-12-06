@@ -39,7 +39,7 @@
 
 ### Task 4: `npm run publica` de ponta a ponta
 - [x] `npm run publica` compila `devkit-po-ui.app` + `dkpoui.tlpp` (recurso e fonte compilados, appserver de volta).
-- [ ] Abrir `U_DKPOUI` no WebApp — **pendente**: o `FWCallApp` exige sessão logada; como programa inicial dá "DB driver not initialized". Falta um item de menu (SIGACFG). O atalho do `TIDev` (`CALLCHGXNU`) não dispara: em `.prw` o nome passa de 10 caracteres.
+- [x] Abrir `U_DKPOUI` pelo menu do Protheus: item cadastrado no SIGAATF (Miscelânea > App PO UI (devkit)); o app abre com `FWCallApp`, mostra empresa 99 - TESTE / filial 01 - MATRIZ e a tela de filiais lista a 01 MATRIZ pelo REST com o token da sessão. Como programa inicial não funciona (sem sessão).
 - [x] `npm start`: tela de filiais carrega pelo proxy (01 MATRIZ).
 
 ### Task 5: `cria-projeto`

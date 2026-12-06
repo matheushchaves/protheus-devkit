@@ -190,7 +190,12 @@ O template `templates/po-ui` é um app **Angular 21 + PO UI 21 + `@totvs/protheu
 
 3. Publique no Protheus: `npm run publica` faz o build, gera `dist/<app>.app` (pasta do app em minúsculas, como exige o `FWCallApp`) e compila o pacote e o fonte TLPP no appserver do Docker. `npm run publica -- --sem-compilar` só gera o pacote.
 
-4. Abra no Protheus: o `FWCallApp` precisa de uma sessão logada, então a User Function (`U_PEDWEB`) deve ser chamada por um item de menu. Rodar a função direto como programa inicial do WebApp não funciona.
+4. Abra no Protheus: o `FWCallApp` precisa de uma sessão logada, então a User Function (`U_PEDWEB`) deve ser chamada por um item de menu. Rodar a função direto como programa inicial do WebApp não funciona. Para cadastrar o item (uma vez por função), no SIGACFG:
+   1. **Ambiente > Cadastros > Menus**. Desmarque "Todos os menus" e marque só o menu do módulo com duplo clique (ex.: Ativo Fixo). Clique em **Ok**.
+   2. À esquerda, selecione a raiz (ex.: SIGAATF) e clique em **Adicionar >>** (responda **Sim para todos**). Isso copia o menu atual para a direita.
+   3. À direita, selecione o grupo de destino (ex.: &Miscelanea) e clique em **Novo Item**: descrição, **Programa** `U_PEDWEB`, **Tipo** "Função Protheus" e **Módulo** do menu. Clique em **OK**.
+   4. Clique em **Gerar** com o mesmo nome do menu (ex.: `SIGAATF`) e confirme a substituição. O Protheus guarda o menu anterior como `#BKP_<menu>#<data>`.
+   5. Entre de novo no módulo e abra o item (ex.: Miscelânea > seu item).
 
 Testes: `npm test` (componentes) e `npm run test:publica` (empacotamento).
 
