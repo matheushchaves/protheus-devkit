@@ -54,7 +54,7 @@ Você também deve ter o Docker instalado em sua máquina. Você pode baixar e i
   - `analisa` (`.sh` e `.ps1`): analisador de código oficial da TOTVS, com as regras SonarQube (veja "Desenvolvendo com IA").
   - `testa-tir` (`.sh` e `.ps1`): roda testes de interface TIR contra o WebApp local (veja "Testes de interface com TIR").
   - `liga-smartview` (`.sh` e `.ps1`): liga o Smart View ao Protheus (veja "Relatórios com Smart View").
-  - `TIDev.prw`: ferramenta de desenvolvimento dentro do Protheus (atalho `Alt+S`).
+  - `TIDev.tlpp`: ferramenta de desenvolvimento dentro do Protheus. Compile com `ferramentas/compila.sh ferramentas/TIDev.tlpp`. É `.tlpp` porque, num `.prw`, o nome do ponto de entrada `U_CALLCHGXNU`, que liga o atalho `Alt+S`, passa de 10 caracteres e é cortado. **No WebApp da 2510, o `Alt+S` não funciona:** o `CALLCHGXNU` não roda nesse login (testado). Para abrir sem o atalho, cadastre um item de menu com o programa `U_TIDEV` (como em "Telas web com PO UI", passo 4); esse caminho ainda não foi testado. Se você compilou a versão `.prw` antes, o compilador acusa `Duplicated function`: remova o `TIDEV.PRW` do RPO primeiro (no VS Code, com o TDS: "Excluir arquivo/recurso do RPO").
   - `dbmonitor.exe`: monitor do DBAccess (Windows).
 - `AGENTS.md` e `CLAUDE.md`: instruções para agentes de IA.
 - `exemplos/`: exemplos comentados, um tema por pasta.
