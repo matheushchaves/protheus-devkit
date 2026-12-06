@@ -16,7 +16,7 @@ Kit de desenvolvimento Protheus (ADVPL/TLPP e PO UI) com ambiente Docker local. 
 | `includes/` | Includes oficiais (`.ch`/`.th`) usados na compilação, os mesmos do analisador (fevereiro de 2025) |
 | `templates/` | Pontos de partida: `po-ui/` (Angular 21 + `FWCallApp`) e `cria-projeto` |
 | `projetos/` | Projetos criados pelo `cria-projeto` (fora do git do devkit) |
-| `ferramentas/` | Scripts para agentes (`compila`, `analisa`, `sql`, `logs`, `testa-tir`...) e utilitários (`TIDev.prw`, `dbmonitor.exe`) |
+| `ferramentas/` | Scripts para agentes (`compila`, `analisa`, `sql`, `logs`, `testa-tir`...) e utilitários (`TIDev.tlpp`, `dbmonitor.exe`) |
 | `exemplos/` | Exemplos comentados. `smartview-provedor/`: objeto de negócio do Smart View em TLPP (siga este modelo para provedores novos) |
 
 ## Ambiente
