@@ -60,4 +60,4 @@ Use os scripts de `ferramentas/`. No Windows, use as versões `.ps1` com as mesm
 3. Publicar: `npm run publica` (build → `dist/<app>.app` → `ferramentas/compila`).
 4. Regras do `FWCallApp` (o `publica` confere): `index.html` com `<base href="/">`, `public/assets/data/appconfig.json` com `"productLine": "Protheus"` e `"api_baseUrl": "/"`, rota `index.html`, nada de CDN.
 5. Requisições: use os serviços do `protheus-lib-core` ou `HttpClient` com caminhos `/api/...`; o interceptor da lib anexa token, endereço do REST e empresa/filial dentro do Protheus.
-6. O `FWCallApp` exige sessão logada: a User Function é chamada por item de menu, não como programa inicial do WebApp.
+6. O `FWCallApp` exige sessão logada: a User Function é chamada por item de menu, não como programa inicial do WebApp. O cadastro do item no SIGACFG está no README ("Telas web com PO UI", passo 4).
