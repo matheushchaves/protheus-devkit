@@ -831,7 +831,7 @@ Static Function PQryRun(cQuery, oPSR, np, oMsg)
 
     oMsg:SetText("")
     oMsg:Refresh()
-    ProcessMessage()
+    ProcessMessages()
     
     If Empty(cQuery)
         oMsg:SetText("Query branco!!!")
@@ -1161,7 +1161,7 @@ Static Function ExportCSV(np, oMsg)
     
     oMsg:SetText("")
     oMsg:Refresh()
-    ProcessMessage()
+    ProcessMessages()
 
     nSec1 := Seconds()
 
@@ -1207,7 +1207,7 @@ Static Function ProcCSV(cAliasCSV, cArquivo)
     (cAliasCSV)->(DbGoTop())
     While (cAliasCSV)->(! Eof())
         IncProc("Processando linha: " + Alltrim(Str(++nReg, 8)))
-        ProcessMessage()
+        ProcessMessages()
         If lAbortPrint
             Return
         EndIf
@@ -1291,7 +1291,7 @@ Static Function ExportXml(np, oMsg)
 
     oMsg:SetText("")
     oMsg:Refresh()
-    ProcessMessage()
+    ProcessMessages()
 
     nSec1 := Seconds()
 
@@ -1330,7 +1330,7 @@ Static Function ProcXml(oExcel, cAliasCSV)
     (cAliasCSV)->(DbGoTop())
     While (cAliasCSV)->(! Eof())
         IncProc("Processando linha: " + Alltrim(Str(++nReg, 8)))
-        ProcessMessage()
+        ProcessMessages()
         If lAbortPrint
             Return oExcel
         EndIf
@@ -1466,7 +1466,7 @@ Static Function ExportExcel(np, oMsg)
 
     oMsg:SetText("")
     oMsg:Refresh()
-    ProcessMessage()
+    ProcessMessages()
 
     nSec1 := Seconds()
 
@@ -1519,7 +1519,7 @@ Static Function GeraExcel(cAlias, cArqXLS)
     EndIf 
     ProcRegua(1)
     IncProc("Gerando arquivo Excel no servidor...")
-    ProcessMessage()
+    ProcessMessages()
 
     oDBF:= TIDBF():New(cFile)
     oDBF:CreateFrom(cAlias, .t.)
@@ -1527,7 +1527,7 @@ Static Function GeraExcel(cAlias, cArqXLS)
     FreeObj(oDBF)
 
     IncProc("Tranferindo arquivo Excel para maquina local...")
-    ProcessMessage()
+    ProcessMessages()
 
     If CpyS2T(cFile, cDirXls)
         Ferase(cFile)
@@ -2722,7 +2722,7 @@ Static Function TIDevMsg(lInit)
     
     nQtdRec++
     IncProc("Processando linha: " + Alltrim(Str(nQtdRec, 8)))
-    ProcessMessage()
+    ProcessMessages()
     If lAbortPrint
         Break
     EndiF 
@@ -3105,7 +3105,7 @@ Static Function PrcImpTab(cAliasTst, cAliasTmp )
 
         nQtdRec++
         IncProc("Processando linha: " + Alltrim(Str(nQtdRec, 8)))
-        ProcessMessage()
+        ProcessMessages()
         If lAbortPrint
             Exit
         EndiF 
@@ -3180,7 +3180,7 @@ Static Function PrcImpCSV(cArquivo, cAliasTst)
 
         nQtdRec++
         IncProc("Processando linha: " + Alltrim(Str(nQtdRec, 8)))
-        ProcessMessage()
+        ProcessMessages()
         If lAbortPrint
             Exit
         EndiF 
@@ -3265,7 +3265,7 @@ Static Function PrcImpXLS(cAliasTst, oDBF)
 
         nQtdRec++
         IncProc("Processando linha: " + Alltrim(Str(nQtdRec, 8)))
-        ProcessMessage()
+        ProcessMessages()
         If lAbortPrint
             Exit
         EndiF 
@@ -3321,7 +3321,7 @@ Static Function AtuMsg(oBrow, oMsg)
     oMsg:SetText(cMsg)
     oMsg:Refresh()
     oBrow:CallRefresh()
-    //ProcessMessage()
+    //ProcessMessages()
 
 Return 
 
@@ -4671,7 +4671,7 @@ Static Function ExecMacro(cMemo1, cMemo2, oMsg, lCheck, oMemo2)
     
     oMsg:SetText("")
     oMsg:Refresh()
-    ProcessMessage()
+    ProcessMessages()
     If Empty(cMemo1)
         oMsg:SetText("Linha de comando em branco!!!")
         Return 
@@ -4681,7 +4681,7 @@ Static Function ExecMacro(cMemo1, cMemo2, oMsg, lCheck, oMemo2)
 
     cMemo2 := ""
     oMemo2:Refresh()
-    ProcessMessage()
+    ProcessMessages()
 
     Set(11,"on")    
     
@@ -4727,7 +4727,7 @@ Static Function ExecMacro(cMemo1, cMemo2, oMsg, lCheck, oMemo2)
             EndIf
             cMemo2 += Valtype(xAux) + ' -> ' + cRet + CRLF
             oMemo2:Refresh()
-            ProcessMessage()
+            ProcessMessages()
         next
         nSec2 := Seconds()
         
@@ -6024,7 +6024,7 @@ Method Load() Class TILstErro
     While ! __oFile:Eof()  
         cLinha:= __oFile:GetLine() 
         IncProc("Linha: "+Alltrim(Str(__nL++)))
-        ProcessMessage()
+        ProcessMessages()
         
         
         If Valtype(lAbortPrint) == "l" .and. lAbortPrint
@@ -6079,7 +6079,7 @@ Method Cabec() Class TILstErro
     While ! __oFile:Eof()   
         cLinha:= __oFile:GetLine()  
         IncProc("Linha: "+Alltrim(Str(__nL++)))
-        ProcessMessage()
+        ProcessMessages()
 
         If Left(cLinha, 1) != "[" .and. lMsg
             If Left(cLinha, 12) == "THREAD ERROR"
@@ -6200,7 +6200,7 @@ Method LoadStack() Class TIErro
         
 
         IncProc("Linha: "+Alltrim(Str(__nL++)))
-        ProcessMessage()
+        ProcessMessages()
 
         If  Left(cLinha, 16) == "Variables in use"  .or.;
                 Left(cLinha, 08) == "Publicas" .or. ;
@@ -6269,7 +6269,7 @@ Method LoadDetStack() Class TIErro
         cLinha  := __oFile:GetLine()  
 
         IncProc("Linha: "+Alltrim(Str(__nL++)))
-        ProcessMessage()
+        ProcessMessages()
 
         If  Left(cLinha, 05) == "Files" .or. ;
                 cLinha == '*************************************************************************'
@@ -6327,7 +6327,7 @@ Method LoadDB() Class TIErro
         cLinha  := __oFile:GetLine()  
 
         IncProc("Linha: "+Alltrim(Str(__nL++)))
-        ProcessMessage()
+        ProcessMessages()
 
         If  cLinha == '*************************************************************************'
             Exit
@@ -6396,7 +6396,7 @@ Method Load() Class TIErroVar
         cLinha := __oFile:GetLine()  
 
         IncProc("Linha: "+Alltrim(Str(__nL++)))
-        ProcessMessage()
+        ProcessMessages()
 
         If Empty(cLinha)
             Loop
@@ -6488,7 +6488,7 @@ Method Load() Class TIErroDB
         cLinha := __oFile:GetLine()  
 
         IncProc("Linha: "+Alltrim(Str(__nL++)))
-        ProcessMessage()
+        ProcessMessages()
 
         If Empty(cLinha)
             Loop
@@ -6758,7 +6758,7 @@ Static Function CarregaSX3(cGrupo, nSize)
     SX3->(DbGotop())
     While SX3->(! Eof() )
         
-        ProcessMessage()
+        ProcessMessages()
         If lAbortPrint
             Exit
         EndIf
