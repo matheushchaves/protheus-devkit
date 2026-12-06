@@ -36,7 +36,7 @@ O TIR (TOTVS Interface Robot) testa telas do WebApp com scripts Python, e a TOTV
 - **`docker run` na rede do appserver**, descoberta pelo `docker inspect`. O compose não muda.
 - **Roteiro dentro do container** (`ferramentas/lib/testa-tir-roda.py`): copia a pasta do teste para uma área só do container, grava ali o `config.json` e roda o teste. A pasta do teste é montada só para leitura.
 - **`config.json` do devkit por cima do teste:** `Url`, `Environment`, `User`, `Password`, `Browser` (Firefox), `Headless`, `LogFolder` e `ScreenshotFolder` sempre vêm do devkit. `POUILogin` (release 2410 ou mais nova), `Language` e `TimeOut` só entram se o teste não definir.
-- **Senha vazia vira um espaço** na tela em PO UI, como no login manual descrito no README.
+- **Senha vazia vira um espaço** na tela em PO UI, como no login manual descrito no README. Não verificado: o `admin` deste ambiente tem senha. A senha vazia dos primeiros testes veio de carregar `comum.sh` no zsh, que não acha o `.env.local`.
 - **Senha por variável de ambiente** (`-e PROTHEUS_PASSWORD` sem valor): não aparece na linha de comando. O roteiro troca a senha por `***` em toda linha de saída.
 - **`FAILED (...)` na saída conta como falha**, além do código do processo.
 - **Saída em `ferramentas/.testa-tir/`** (ignorada pelo git), apagada a cada teste: `saida.txt`, `log/` (arquivos que o teste criou, com a senha mascarada) e `capturas/`.
