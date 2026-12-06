@@ -1,0 +1,146 @@
+#include "tlpp-core.th"
+#include "totvs.ch"
+#include "totvs.framework.treports.integratedprovider.th"
+
+namespace custom.devkit.smartview
+
+using namespace totvs.framework.treports.integratedprovider
+
+/*/{Protheus.doc} Clientes
+Objeto de negócio do Smart View com os clientes (SA1).
+
+Exemplo do protheus-devkit (exemplos/smartview-provedor). No Smart View, ele aparece
+na área "Devkit" com o id custom.devkit.smartview.clientes (namespace + classe, em minúsculas).
+
+Mostra os quatro pontos de um provedor:
+- new(): nome, descrição e área do objeto;
+- getSchema(): colunas e parâmetros;
+- getData(): consulta paginada, com parâmetro, filtro do Smart View e dados protegidos (LGPD).
+
+@type class
+@author protheus-devkit
+@since 06/12/2026
+/*/
+@totvsFrameworkTReportsIntegratedProvider(active=.T., team="SIGAFAT", tables="SA1", name="Clientes (devkit)", country="ALL", initialRelease="12.1.2210")
+class Clientes from IntegratedProvider
+    public method new() as object
+    public method getSchema() as object
+    public method getData() as object
+endclass
+
+/*/{Protheus.doc} new
+Construtor: identifica o objeto no Smart View.
+
+@type method
+@author protheus-devkit
+@since 06/12/2026
+@return object, a própria instância
+/*/
+method new() as object class Clientes
+    _Super:new()
+    ::appendArea("Devkit")
+    ::setDisplayName("Clientes (devkit)")
+    ::setDescription("Exemplo do protheus-devkit: clientes com filtro por estado.")
+return self
+
+/*/{Protheus.doc} getSchema
+Colunas e parâmetros do objeto. O nome de cada coluna é o campo do dicionário:
+assim o filtro que o usuário monta no Smart View vira SQL sobre a SA1.
+
+@type method
+@author protheus-devkit
+@since 06/12/2026
+@return object, o esquema (::oSchema)
+/*/
+method getSchema() as object class Clientes
+    ::addProperty("A1_COD", "Código do cliente", "string", "Código", "A1_COD")
+    ::addProperty("A1_LOJA", "Loja do cliente", "string", "Loja", "A1_LOJA")
+    ::addProperty("A1_NOME", "Nome ou razão social", "string", "Nome", "A1_NOME")
+    ::addProperty("A1_PESSOA", "Pessoa física (F) ou jurídica (J)", "string", "Pessoa", "A1_PESSOA")
+    ::addProperty("A1_MUN", "Município", "string", "Município", "A1_MUN")
+    ::addProperty("A1_EST", "Estado (UF)", "string", "UF", "A1_EST")
+    ::addProperty("A1_LC", "Limite de crédito", "number", "Limite de crédito", "A1_LC")
+
+    // Parâmetro opcional: o Smart View pergunta antes de abrir o relatório.
+    ::oSchema:addParameter("UF", "Estado (UF)", "string", .F.)
+return ::oSchema
+
+/*/{Protheus.doc} getData
+Devolve uma página de clientes. O Smart View chama de novo, com a página seguinte,
+enquanto setHasNext() for verdadeiro.
+
+@type method
+@author protheus-devkit
+@since 06/12/2026
+@param nPage, numeric, número da página pedida (começa em 1)
+@param oFilter, object, parâmetros e filtro informados no Smart View
+@return object, os dados da página (::oData)
+/*/
+method getData(nPage as numeric, oFilter as object) as object class Clientes
+    Local aCampos     := {"A1_COD", "A1_LOJA", "A1_NOME", "A1_PESSOA", "A1_MUN", "A1_EST", "A1_LC"} as array
+    Local aVisiveis   := {} as array
+    Local cAlias      := "" as character
+    Local cCampo      := "" as character
+    Local cQuery      := "" as character
+    Local cUF         := "" as character
+    Local jLinha      as json
+    Local jParametros as json
+    Local nCampo      := 0 as numeric
+    Local nLidos      := 0 as numeric
+    Local oStatement  as object
+    Local xValor      as variant
+
+    jParametros := oFilter:getParameters()
+    if jParametros:HasProperty("UF") .and. ValType(jParametros["UF"]) == "A" .and. Len(jParametros["UF"]) > 0
+        cUF := Upper(AllTrim(cValToChar(jParametros["UF"][1])))
+    endif
+
+    cQuery := "SELECT A1_COD, A1_LOJA, A1_NOME, A1_PESSOA, A1_MUN, A1_EST, A1_LC"
+    cQuery += " FROM " + RetSqlName("SA1")
+    cQuery += " WHERE A1_FILIAL = ? AND D_E_L_E_T_ = ' '"
+    if !Empty(cUF)
+        cQuery += " AND A1_EST = ?"
+    endif
+    // Filtro montado pelo usuário na tela do Smart View: o framework já entrega o SQL pronto.
+    if oFilter:hasFilter()
+        cQuery += " AND " + oFilter:getSQLExpression()
+    endif
+    cQuery += " ORDER BY A1_COD, A1_LOJA"
+
+    oStatement := FWExecStatement():New(ChangeQuery(cQuery))
+    oStatement:SetString(1, FWxFilial("SA1"))
+    if !Empty(cUF)
+        oStatement:SetString(2, cUF)
+    endif
+    cAlias := oStatement:OpenAlias()
+
+    // Campos que o usuário pode ver sem anonimização (dados pessoais, LGPD).
+    aVisiveis := FwProtectedDataUtil():UsrAccessPDField(__cUserID, aCampos)
+
+    // Pula as páginas anteriores e lê no máximo uma página.
+    // Só pule quando nPage > 1: DbSkip(0) num alias de consulta apaga o registro atual.
+    if nPage > 1
+        (cAlias)->(DbSkip((nPage - 1) * ::getPageSize()))
+    endif
+    while !(cAlias)->(Eof()) .and. nLidos < ::getPageSize()
+        jLinha := JsonObject():New()
+        for nCampo := 1 to Len(aCampos)
+            cCampo := aCampos[nCampo]
+            xValor := (cAlias)->(FieldGet(FieldPos(cCampo)))
+            if ValType(xValor) == "C"
+                xValor := AllTrim(xValor)
+            endif
+            if aScan(aVisiveis, cCampo) == 0
+                xValor := FwProtectedDataUtil():ValueAsteriskToAnonymize(xValor)
+            endif
+            jLinha[cCampo] := xValor
+        next nCampo
+        ::oData:appendData(jLinha)
+        nLidos++
+        (cAlias)->(DbSkip())
+    enddo
+
+    ::setHasNext(!(cAlias)->(Eof()))
+    (cAlias)->(DbCloseArea())
+    oStatement:Destroy()
+return ::oData

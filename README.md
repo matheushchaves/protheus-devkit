@@ -3,7 +3,7 @@
 Kit de desenvolvimento Protheus com dois usos:
 
 - **Base de trabalho:** suba um ambiente Protheus completo em Docker (Windows, macOS e Linux) e programe em ADVPL/TLPP e PO UI.
-- **Ensino:** use os templates e, em breve, os exemplos comentados para aprender cada tema.
+- **Ensino:** use os templates e os exemplos comentados (`exemplos/`) para aprender cada tema.
 
 > Este repositório se chamava `DominandoProtheus3POUI`. Os links antigos redirecionam para cá.
 
@@ -57,7 +57,8 @@ Você também deve ter o Docker instalado em sua máquina. Você pode baixar e i
   - `TIDev.prw`: ferramenta de desenvolvimento dentro do Protheus (atalho `Alt+S`).
   - `dbmonitor.exe`: monitor do DBAccess (Windows).
 - `AGENTS.md` e `CLAUDE.md`: instruções para agentes de IA.
-- `exemplos/` (em breve): exemplos comentados, um tema por pasta.
+- `exemplos/`: exemplos comentados, um tema por pasta.
+  - `smartview-provedor/`: objeto de negócio do Smart View em TLPP (clientes, `SA1`).
 
 ## Como Usar
 
@@ -226,6 +227,7 @@ O TOTVS Smart View (relatórios, visões de dados e tabelas dinâmicas) é opcio
 - **Por que `smartview.localhost`:** o navegador e o Protheus precisam da mesma URL. No navegador, `*.localhost` é a sua máquina; no appserver, o compose aponta esse nome para a máquina hospedeira.
 - **No Mac:** a tela "Fim da configuração" mostra três erros. O assistente desiste antes de o servidor subir (emulado, ele leva cerca de 1 minuto). O passo 3 resolve.
 - **Dados:** o banco de demonstração está quase vazio. Visões e relatórios rodam, mas voltam sem linhas até você cadastrar dados.
+- **Seu próprio objeto de negócio:** veja `exemplos/smartview-provedor/` (provedor em TLPP, com parâmetro, filtro e LGPD).
 
 ---
 

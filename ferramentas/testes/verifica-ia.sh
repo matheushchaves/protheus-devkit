@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Verifica os recursos de IA do protheus-devkit contra o ambiente Docker local.
 #
-# Uso: ferramentas/testes/verifica-ia.sh [prepara] [compila] [sql] [logs] [mcp] [analisa] [tir] [smartview]
-#      (sem argumentos, roda todos menos tir, que é lento, e smartview, que exige o perfil do Smart View)
+# Uso: ferramentas/testes/verifica-ia.sh [prepara] [compila] [sql] [logs] [mcp] [analisa] [tir] [exemplos] [smartview]
+#      (sem argumentos, roda todos menos tir, que é lento, exemplos, que reinicia o appserver,
+#      e smartview, que exige o perfil do Smart View)
 # Com PWSH=<caminho do pwsh>, testa os scripts .ps1 em vez dos .sh.
 #
 # Pré-requisitos: ambiente no ar (./start.sh) e, se o admin tiver senha, .env.local preenchido.
@@ -190,6 +191,34 @@ caso_analisa() {
     rm -rf "$dir"
 }
 
+# Só roda pedido pelo nome: compila os exemplos e reinicia o appserver.
+caso_exemplos() {
+    echo "== exemplos"
+    local fonte="$RAIZ/exemplos/smartview-provedor/custom.devkit.smartview.clientes.tlpp"
+    local api="http://localhost:8081/rest/api/framework/treports/integratedprovider/v1"
+    local id="custom.devkit.smartview.clientes" usuario senha token resposta
+    ferramenta analisa "$fonte" >/dev/null 2>&1
+    checa "provedor Smart View sem ERROR no analisador" test $? -eq 0
+    ferramenta compila "$fonte" >/dev/null 2>&1
+    checa "provedor Smart View compila" test $? -eq 0
+
+    usuario="$(source "$RAIZ/ferramentas/lib/comum.sh" && carregar_credenciais && printf '%s' "$PROTHEUS_USER")"
+    senha="$(source "$RAIZ/ferramentas/lib/comum.sh" && carregar_credenciais && printf '%s' "$PROTHEUS_PASSWORD")"
+    token="$(curl -s -m 120 -X POST -K - "http://localhost:8081/rest/api/oauth2/v1/token?grant_type=password" \
+        <<< "header = \"username: $usuario\"
+header = \"password: $senha\"" | sed -n 's/.*"access_token": *"\([^"]*\)".*/\1/p')"
+    checa "token OAuth2 do Protheus" test -n "$token"
+    rest() { curl -s -m 300 -K - "$@" <<< "header = \"Authorization: Bearer $token\""; }
+
+    checa "objeto na lista do Smart View" grep -qF "\"name\":\"$id\"" <<< "$(rest "$api/searchobjects")"
+    resposta="$(rest "$api/schema/$id")"
+    checa "esquema com as 7 colunas" test "$(grep -o '"realName":"A1_[A-Z]*"' <<< "$resposta" | wc -l | tr -d ' ')" = 7
+    checa "esquema com o parâmetro UF" grep -qF '"name":"UF"' <<< "$resposta"
+    resposta="$(rest -X POST -H 'Content-Type: application/json' -w '\n%{http_code}' \
+        -d '{"properties":["A1_COD","A1_NOME","A1_EST"],"parameters":{"UF":["SP"]}}' "$api/getdata/$id")"
+    checa "getdata responde 200 com a lista de dados" bash -c '[[ "$(tail -1 <<< "$1")" == 200 ]] && grep -q "\"data\"" <<< "$1"' _ "$resposta"
+}
+
 # Só roda pedido pelo nome: o teste com navegador leva minutos (no Mac, emulado).
 caso_tir() {
     echo "== testa-tir"
@@ -263,7 +292,7 @@ casos=("$@")
 [[ ${#casos[@]} -eq 0 ]] && casos=(prepara compila sql logs mcp analisa)
 for c in "${casos[@]}"; do
     case "$c" in
-        prepara|compila|sql|logs|mcp|analisa|tir|smartview) "caso_$c" ;;
+        prepara|compila|sql|logs|mcp|analisa|tir|exemplos|smartview) "caso_$c" ;;
         *) echo "Caso desconhecido: $c" >&2; exit 2 ;;
     esac
 done
