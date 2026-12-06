@@ -24,3 +24,4 @@ dbmonitor.ini
 /.claude/skills/
 /.env.local
 /ferramentas/.tds-ls/
+/ferramentas/.analisa/

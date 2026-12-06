@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Verifica os recursos de IA do protheus-devkit contra o ambiente Docker local.
 #
-# Uso: ferramentas/testes/verifica-ia.sh [prepara] [compila] [sql] [logs] [mcp] [smartview]
+# Uso: ferramentas/testes/verifica-ia.sh [prepara] [compila] [sql] [logs] [mcp] [analisa] [smartview]
 #      (sem argumentos, roda todos menos smartview, que exige o perfil do Smart View)
 # Com PWSH=<caminho do pwsh>, testa os scripts .ps1 em vez dos .sh.
 #
@@ -160,6 +160,36 @@ caso_mcp() {
     checa "MCP po-ui responde ao initialize" grep -q '"serverInfo"' <<< "$resposta"
 }
 
+caso_analisa() {
+    echo "== analisa"
+    local dir pasta saida codigo antes
+    dir="$(mktemp -d "${TMPDIR:-/tmp}/devkit teste.XXXX")"
+    pasta="$dir/pasta com espaço"
+    mkdir -p "$pasta/sub" "$dir/outra"
+    cp "$AQUI/fontes/ok.prw" "$AQUI/fontes/erro.prw" "$pasta/"
+    cp "$AQUI/fontes/aviso.prw" "$pasta/sub/"
+    cp "$AQUI/fontes/ok.prw" "$dir/outra/"
+    antes="$(cat "$pasta/"*.prw "$pasta/sub/"*.prw | cksum)"
+
+    saida="$(cd "$dir" && ferramenta analisa "pasta com espaço" 2>&1)"
+    codigo=$?
+    checa "pasta com ERROR sai com código 1" test $codigo -eq 1
+    checa "ERROR cita fonte, linha e regra" grep -qF "pasta com espaço/erro.prw(5) ERROR CA0000" <<< "$saida"
+    checa "WARN da subpasta aparece" grep -qE "pasta com espaço/sub/aviso\.prw\([0-9]+\) WARN CA1004" <<< "$saida"
+    checa "resumo conta os 3 fontes" grep -qF "Resumo: 3 fonte(s)" <<< "$saida"
+
+    ferramenta analisa "$pasta/ok.prw" "$pasta/sub/aviso.prw" >/dev/null 2>&1
+    checa "só WARN sai com código 0" test $? -eq 0
+    checa "fontes não mudaram" test "$antes" = "$(cat "$pasta/"*.prw "$pasta/sub/"*.prw | cksum)"
+    checa "pasta de trabalho apagada" test ! -e "$RAIZ/ferramentas/.analisa"
+
+    ferramenta analisa "$pasta" "$dir/outra" >/dev/null 2>&1
+    checa "nomes repetidos recusados (código 2)" test $? -eq 2
+    ferramenta analisa "$dir/nada.prw" >/dev/null 2>&1
+    checa "arquivo inexistente recusado (código 2)" test $? -eq 2
+    rm -rf "$dir"
+}
+
 # Só roda pedido pelo nome (exige ./start.sh --com-smartview e o assistente concluído).
 caso_smartview() {
     echo "== liga-smartview"
@@ -210,10 +240,10 @@ caso_smartview() {
 }
 
 casos=("$@")
-[[ ${#casos[@]} -eq 0 ]] && casos=(prepara compila sql logs mcp)
+[[ ${#casos[@]} -eq 0 ]] && casos=(prepara compila sql logs mcp analisa)
 for c in "${casos[@]}"; do
     case "$c" in
-        prepara|compila|sql|logs|mcp|smartview) "caso_$c" ;;
+        prepara|compila|sql|logs|mcp|analisa|smartview) "caso_$c" ;;
         *) echo "Caso desconhecido: $c" >&2; exit 2 ;;
     esac
 done

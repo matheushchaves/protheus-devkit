@@ -16,7 +16,7 @@ Kit de desenvolvimento Protheus (ADVPL/TLPP e PO UI) com ambiente Docker local. 
 | `includes/` | Arquivos `.ch`/`.th` usados na compilação |
 | `templates/` | Pontos de partida: `po-ui/` (Angular 21 + `FWCallApp`) e `cria-projeto` |
 | `projetos/` | Projetos criados pelo `cria-projeto` (fora do git do devkit) |
-| `ferramentas/` | Scripts para agentes e utilitários (`TIDev.prw`, `dbmonitor.exe`) |
+| `ferramentas/` | Scripts para agentes (`compila`, `analisa`, `sql`, `logs`...) e utilitários (`TIDev.prw`, `dbmonitor.exe`) |
 | `exemplos/` | Exemplos comentados (em breve) |
 
 ## Ambiente
@@ -36,12 +36,15 @@ Kit de desenvolvimento Protheus (ADVPL/TLPP e PO UI) com ambiente Docker local. 
 Use os scripts de `ferramentas/`. No Windows, use as versões `.ps1` com as mesmas opções em estilo PowerShell (`-SemReinicio`, `-Linhas`, `-Erros`).
 
 1. **Escreva** o fonte (`.prw`, `.tlpp`, ...).
-2. **Compile**: `ferramentas/compila.sh <fonte> [<fonte>...]`
+2. **Analise**: `ferramentas/analisa.sh <fonte|pasta> [...]` (analisador oficial da TOTVS, regras SonarQube; não precisa do ambiente no ar)
+   - Cada apontamento vem como `fonte(linha) SEVERIDADE REGRA mensagem`. Corrija todo `ERROR` (o script sai com código 1) e todo `WARN` nas linhas que você escreveu.
+   - Regra desconhecida: consulte `.agents/skills/references/sonarqube-rules-reference.md` ou https://sonar-rules.engpro.totvs.com.br.
+3. **Compile**: `ferramentas/compila.sh <fonte> [<fonte>...]`
    - Converte fontes UTF-8 para CP1252 e avisa.
    - Erros vêm como `FONTE.PRW(linha) código mensagem`. Corrija e compile de novo.
    - Depois de um sucesso, reinicia o appserver (a compilação derruba o REST e o login do WebApp). Para várias compilações seguidas, use `--sem-reinicio` em todas menos na última.
-3. **Diagnostique** erros de execução: `ferramentas/logs.sh --erros` (ou `--linhas N`).
-4. **Consulte o banco e o dicionário** (somente leitura): `ferramentas/sql.sh "<SELECT ...>"`
+4. **Diagnostique** erros de execução: `ferramentas/logs.sh --erros` (ou `--linhas N`).
+5. **Consulte o banco e o dicionário** (somente leitura): `ferramentas/sql.sh "<SELECT ...>"`
    - Tabelas de dicionário sem sufixo: `sx2`, `sx3`, `six`, `sx6`, `sx7`, `sx9`, `sxb`...
    - Sempre filtre `d_e_l_e_t_ = ' '`; colunas em minúsculas. As consultas da skill `data-dictionary-lookup` funcionam como estão.
 
