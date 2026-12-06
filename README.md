@@ -31,7 +31,7 @@ Cada release tem um arquivo em `releases/` com as tags das imagens oficiais `tot
 
 Para uma release nova, basta criar `releases/<release>.env` com as tags publicadas em https://hub.docker.com/u/totvsengpro.
 
-> Ao trocar de release, derrube o ambiente anterior (`docker compose down`) antes de subir o novo.
+> Ao trocar de release, derrube o ambiente anterior (`docker compose down`) antes de subir o novo. O `down` apaga o banco da release anterior (veja "Parar e voltar ao trabalho").
 
 ### Docker
 
@@ -246,13 +246,14 @@ O [TIR](https://github.com/totvs/tir) (TOTVS Interface Robot) testa telas do Web
 
 ---
 
-### Encerrando o Ambiente
+### Parar e voltar ao trabalho
 
-Após concluir suas tarefas com o pgAdmin 4 e os outros serviços, você pode encerrar o ambiente Docker usando o seguinte comando:
+1. Pare o ambiente: `docker compose stop`. Os containers e o banco ficam guardados.
+2. Volte: `docker compose start`.
 
-```bash
-docker compose down
-```
+**Não use `docker compose down`.** O Postgres não tem volume: o `down` apaga o container e, com ele, o banco (cadastros, mudanças no dicionário, a senha do `admin` e o banco do Smart View).
+
+Para voltar de propósito ao banco de demonstração do zero, rode `docker compose down` e depois `./start.sh` (Windows: `./start.ps1`). Depois disso, crie de novo a senha do `admin` no primeiro acesso, grave a senha nova no `.env.local` e, se usar o Smart View, refaça a configuração (seção "Relatórios com Smart View").
 
 ## Contribuições
 
