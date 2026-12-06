@@ -13,7 +13,7 @@ Kit de desenvolvimento Protheus (ADVPL/TLPP e PO UI) com ambiente Docker local. 
 | Caminho | Conteúdo |
 |---|---|
 | `docker-compose.yml`, `start.*`, `releases/`, `config/` | Ambiente Docker (license, Postgres, DBAccess, appserver, pgAdmin; Smart View opcional) |
-| `includes/` | Arquivos `.ch`/`.th` usados na compilação |
+| `includes/` | Includes oficiais (`.ch`/`.th`) usados na compilação, os mesmos do analisador (fevereiro de 2025) |
 | `templates/` | Pontos de partida: `po-ui/` (Angular 21 + `FWCallApp`) e `cria-projeto` |
 | `projetos/` | Projetos criados pelo `cria-projeto` (fora do git do devkit) |
 | `ferramentas/` | Scripts para agentes (`compila`, `analisa`, `sql`, `logs`, `testa-tir`...) e utilitários (`TIDev.prw`, `dbmonitor.exe`) |
