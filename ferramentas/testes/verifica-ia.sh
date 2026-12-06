@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Verifica os recursos de IA do protheus-devkit contra o ambiente Docker local.
 #
-# Uso: ferramentas/testes/verifica-ia.sh [prepara] [compila] [sql] [logs] [mcp]
-#      (sem argumentos, roda todos)
+# Uso: ferramentas/testes/verifica-ia.sh [prepara] [compila] [sql] [logs] [mcp] [smartview]
+#      (sem argumentos, roda todos menos smartview, que exige o perfil do Smart View)
 # Com PWSH=<caminho do pwsh>, testa os scripts .ps1 em vez dos .sh.
 #
 # Pré-requisitos: ambiente no ar (./start.sh) e, se o admin tiver senha, .env.local preenchido.
@@ -160,11 +160,60 @@ caso_mcp() {
     checa "MCP po-ui responde ao initialize" grep -q '"serverInfo"' <<< "$resposta"
 }
 
+# Só roda pedido pelo nome (exige ./start.sh --com-smartview e o assistente concluído).
+caso_smartview() {
+    echo "== liga-smartview"
+    local sv=http://localhost:7017 publico=http://smartview.localhost:7017
+    if [[ "$(curl -s -m 5 -o /dev/null -w '%{http_code}' "$sv/_/health/readiness")" != 200 ]]; then
+        falha "Smart View fora do ar em $sv (suba com --com-smartview e conclua o assistente)"
+        return
+    fi
+    local usuario senha
+    usuario="$(source "$RAIZ/ferramentas/lib/comum.sh" && carregar_credenciais && printf '%s' "$PROTHEUS_USER")"
+    senha="$(source "$RAIZ/ferramentas/lib/comum.sh" && carregar_credenciais && printf '%s' "$PROTHEUS_PASSWORD")"
+    token_sv() {
+        curl -s -m 120 -K - -X POST -H 'Content-Type: application/json' -d '{}' \
+            "$sv/api/security/token?grant_type=password&issuer=TOTVS-ADVPL-FWJWT" \
+            <<< "user = \"$usuario:$senha\"" | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p'
+    }
+    conectores() { curl -s -m 60 -K - "$sv/api/connectors/resources" <<< "header = \"Authorization: Bearer $(token_sv)\""; }
+    url_no_protheus() {
+        ferramenta sql "select app_value from sys_app_param where app_param = 'FWRMTREP_URLTREP' and d_e_l_e_t_ = ' '" 2>/dev/null \
+            | sed -n '3p' | tr -d ' ' | base64 -d 2>/dev/null
+    }
+
+    # Estado "estragado": sem o conector do devkit e com outra URL pública no Protheus.
+    local lista id
+    lista="$(conectores)"
+    for id in $(grep -o '{[^}]*"displayName":"Protheus devkit"[^}]*}' <<< "$lista" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p'); do
+        curl -s -m 60 -o /dev/null -K - -X DELETE "$sv/api/connectors/resources/$id" <<< "header = \"Authorization: Bearer $(token_sv)\""
+    done
+    checa "conector do devkit removido antes do teste" bash -c '! grep -q "\"displayName\":\"Protheus devkit\"" <<< "$1"' _ "$(conectores)"
+    curl -s -m 120 -o /dev/null -K - -X POST -H 'Content-Type: application/json' \
+        -d '{"smartViewPublicUri":"http://smartview:7017","smartViewHealthCheckUri":"http://smartview:7017/_/health/readiness"}' \
+        http://localhost:8081/rest/.well-known/integrations/smartview <<< "user = \"$usuario:$senha\""
+    checa "URL pública trocada antes do teste" test "$(url_no_protheus)" = "http://smartview:7017"
+
+    local saida
+    saida="$(ferramenta liga-smartview 2>&1)"
+    checa "liga-smartview termina sem erro" test $? -eq 0
+    checa "URL pública gravada no Protheus" test "$(url_no_protheus)" = "$publico"
+    checa "um conector do devkit cadastrado" test "$(conectores | grep -o '"displayName":"Protheus devkit"' | wc -l | tr -d ' ')" = 1
+    saida="$saida$(ferramenta liga-smartview 2>&1)"
+    checa "liga-smartview de novo (idempotente)" test $? -eq 0
+    checa "continua um conector só" test "$(conectores | grep -o '"displayName":"Protheus devkit"' | wc -l | tr -d ' ')" = 1
+
+    local senha_falsa="verifica-sv-senha-falsa-9Kx" errada
+    errada="$(PROTHEUS_PASSWORD="$senha_falsa" ferramenta liga-smartview 2>&1)"
+    checa "senha errada falha" test $? -ne 0
+    checa "senha nunca aparece na saída" bash -c '! grep -qF -- "$1" <<< "$2"' _ "$senha_falsa" "$saida$errada"
+}
+
 casos=("$@")
 [[ ${#casos[@]} -eq 0 ]] && casos=(prepara compila sql logs mcp)
 for c in "${casos[@]}"; do
     case "$c" in
-        prepara|compila|sql|logs|mcp) "caso_$c" ;;
+        prepara|compila|sql|logs|mcp|smartview) "caso_$c" ;;
         *) echo "Caso desconhecido: $c" >&2; exit 2 ;;
     esac
 done

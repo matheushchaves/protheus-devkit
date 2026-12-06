@@ -40,7 +40,7 @@ Você também deve ter o Docker instalado em sua máquina. Você pode baixar e i
 
 ## Estrutura do Repositório
 
-- `docker-compose.yml`: serviços (license, postgres, dbaccess, appserver, pgAdmin). As tags vêm do `.env`.
+- `docker-compose.yml`: serviços (license, postgres, dbaccess, appserver, pgAdmin e, opcional, Smart View). As tags vêm do `.env`.
 - `releases/`: um `.env` por release do Protheus com as tags das imagens.
 - `config/appserver.ini` e `config/pgadmin-servers.json`: configurações montadas nos containers.
 - `start.sh` (macOS/Linux) e `start.ps1` (Windows): geram o `.env` e o `dbaccess.ini` e sobem o ambiente.
@@ -51,6 +51,7 @@ Você também deve ter o Docker instalado em sua máquina. Você pode baixar e i
 - `projetos/`: projetos criados pelo `cria-projeto` (ignorada pelo git; cada projeto tem o seu próprio git).
 - `ferramentas/`: utilitários de desenvolvimento.
   - `prepara-ia`, `compila`, `sql`, `logs` (`.sh` e `.ps1`): recursos para agentes de IA (veja "Desenvolvendo com IA").
+  - `liga-smartview` (`.sh` e `.ps1`): liga o Smart View ao Protheus (veja "Relatórios com Smart View").
   - `TIDev.prw`: ferramenta de desenvolvimento dentro do Protheus (atalho `Alt+S`).
   - `dbmonitor.exe`: monitor do DBAccess (Windows).
 - `AGENTS.md` e `CLAUDE.md`: instruções para agentes de IA.
@@ -64,14 +65,16 @@ Você também deve ter o Docker instalado em sua máquina. Você pode baixar e i
 
 **macOS / Linux**
 ```bash
-./start.sh          # release padrão (2510)
-./start.sh 2210     # outra release
+./start.sh                    # release padrão (2510)
+./start.sh 2210               # outra release
+./start.sh --com-smartview    # com o TOTVS Smart View (veja "Relatórios com Smart View")
 ```
 
 **Windows (PowerShell)**
 ```powershell
 ./start.ps1                  # release padrão (2510)
 ./start.ps1 -Release 2210    # outra release
+./start.ps1 -ComSmartView    # com o TOTVS Smart View
 ```
 
 O script:
@@ -198,6 +201,25 @@ O template `templates/po-ui` é um app **Angular 21 + PO UI 21 + `@totvs/protheu
    5. Entre de novo no módulo e abra o item (ex.: Miscelânea > seu item).
 
 Testes: `npm test` (componentes) e `npm run test:publica` (empacotamento).
+
+---
+
+## Relatórios com Smart View
+
+O TOTVS Smart View (relatórios, visões de dados e tabelas dinâmicas) é opcional. Ele roda numa imagem da comunidade (`juliansantosinfo/totvs_smartview`), porque a TOTVS não publica imagem oficial.
+
+1. Suba o ambiente com `./start.sh --com-smartview` (Windows: `./start.ps1 -ComSmartView`). A opção fica no `.env`, então `docker compose stop` e `start` incluem o Smart View. O banco `smartview` é criado no Postgres da stack.
+2. Abra http://localhost:7019 e clique em **Vamos lá?**. Na primeira vez, o agente baixa o servidor do Smart View da TOTVS (precisa de internet).
+   1. **Armazenamento de Dados:** escolha **PostgreSQL** > **Configurar**: Host `postgres-db`, Database `smartview`, User Id `postgres`, Password `postgres`. Clique em **Testar conexão** e **Avançar**. Não use o SQLite: ele não roda nesta imagem.
+   2. **Configurações da Integração:** Nome do provedor `Protheus devkit`; Endereço de descoberta `http://appserver:8081/rest/.well-known/treports/security`.
+   3. Clique em **Conectar ao ERP**. Na pergunta sobre o Servidor de Licença, clique em **Confirmar**, preencha IP `license` e Porta `5555` e clique em **Aplicar**. Clique em **Conectar ao ERP** de novo e entre com o usuário do Protheus.
+   4. Clique em **Concluir**.
+3. Rode `ferramentas/liga-smartview.sh` (Windows: `.ps1`). Ele espera o servidor subir, grava a URL pública no Protheus e cadastra o conector `Protheus devkit`. Pode rodar de novo sem duplicar nada.
+4. Abra http://smartview.localhost:7017 e entre com o usuário do Protheus. Os objetos de negócio ficam em **Conectores > Protheus devkit**.
+
+- **Por que `smartview.localhost`:** o navegador e o Protheus precisam da mesma URL. No navegador, `*.localhost` é a sua máquina; no appserver, o compose aponta esse nome para a máquina hospedeira.
+- **No Mac:** a tela "Fim da configuração" mostra três erros. O assistente desiste antes de o servidor subir (emulado, ele leva cerca de 1 minuto). O passo 3 resolve.
+- **Dados:** o banco de demonstração está quase vazio. Visões e relatórios rodam, mas voltam sem linhas até você cadastrar dados.
 
 ---
 
