@@ -1,0 +1,15 @@
+{
+  // Servidores MCP para agentes de IA (versões alinhadas ao projeto: Angular 21 e PO UI 21).
+  // https://angular.dev/ai/mcp
+  "servers": {
+    "angular-cli": {
+      "command": "npx",
+      "args": ["-y", "@angular/cli@21.2.32", "mcp"]
+    },
+    "po-ui": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@po-ui/mcp@21.39.0"]
+    }
+  }
+}

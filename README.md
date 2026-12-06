@@ -46,8 +46,9 @@ Você também deve ter o Docker instalado em sua máquina. Você pode baixar e i
 - `start.sh` (macOS/Linux) e `start.ps1` (Windows): geram o `.env` e o `dbaccess.ini` e sobem o ambiente.
 - `includes/`: arquivos `.ch` do Protheus para compilação.
 - `templates/`: pontos de partida para projetos novos.
-  - `po-ui/`: app Angular com PO UI (`my-po-project/`) e o fonte `POUI001.PRW`, que abre o app com `FWCallApp`.
-  - `cria-projeto.ps1`: cria um projeto novo a partir do template PO UI (Windows).
+  - `po-ui/`: app Angular 21 + PO UI 21 + `protheus-lib-core` 21, com o fonte `protheus/dkpoui.tlpp`, que abre o app com `FWCallApp`.
+  - `cria-projeto` (`.sh` e `.ps1`): cria um projeto novo a partir do template PO UI em `projetos/` (veja "Telas web com PO UI").
+- `projetos/`: projetos criados pelo `cria-projeto` (ignorada pelo git; cada projeto tem o seu próprio git).
 - `ferramentas/`: utilitários de desenvolvimento.
   - `prepara-ia`, `compila`, `sql`, `logs` (`.sh` e `.ps1`): recursos para agentes de IA (veja "Desenvolvendo com IA").
   - `TIDev.prw`: ferramenta de desenvolvimento dentro do Protheus (atalho `Alt+S`).
@@ -139,12 +140,12 @@ Para conferir tudo de uma vez (ambiente no ar): `ferramentas/testes/verifica-ia.
 
 # Para acessar o Protheus Web:
 
-1. Abra http://127.0.0.1:8080/.
+1. Abra http://localhost:1234/webapp/ (porta multiprotocolo, o acesso recomendado pela TOTVS; http://localhost:8080 também abre, mas é a porta legada).
 2. Em **Programa Inicial**, escolha `SIGAMDI` ou `SIGACFG`.
 3. Em **Ambiente no servidor**, use `environment`.
 4. Entre com o usuário `admin`, sem senha.
 
-A partir da 12.1.2410, a tela de login nova não habilita o botão **Entrar** com a senha vazia. Nesse caso, digite um espaço no campo de senha. No primeiro acesso, o Protheus pede uma senha nova para o `admin`.
+A partir da 12.1.2410, a tela de login nova não habilita o botão **Entrar** com a senha vazia. Nesse caso, digite um espaço no campo de senha. No primeiro acesso, o Protheus pede uma senha nova para o `admin`. Guarde a senha em `.env.local` (copie de `.env.local.example`): os scripts e o proxy do PO UI usam esse arquivo.
 
 ## Acesso ao pgAdmin 4
 
@@ -170,26 +171,29 @@ Lembre-se de que os detalhes de configuração, como o endereço do servidor Pos
 
 ---
 
-## Como Usar templates/cria-projeto.ps1
-1. Abrir o PowerShell: Abra o PowerShell na pasta `templates/`.
+## Telas web com PO UI
 
-2. Executar o Script: Rode `./cria-projeto.ps1`. O script solicitará algumas informações durante a execução.
+O template `templates/po-ui` é um app **Angular 21 + PO UI 21 + `@totvs/protheus-lib-core` 21.1.4**, aberto no Protheus pelo `FWCallApp`. O PO UI 22 ainda não serve: o `protheus-lib-core` não tem versão 22. Use Node.js LTS.
 
-3. Nome do Novo Projeto: Quando solicitado, insira o nome do novo projeto. Este nome será usado para criar uma nova pasta em `templates/projects/` (ignorada pelo git).
+1. Crie o projeto (nome do app em minúsculas e a User Function que vai abri-lo):
 
-4. URL do Template: O script baixa o template de https://github.com/matheushchaves/protheus-devkit.git. Você pode modificar o script para usar outro template se desejar.
+   ```bash
+   templates/cria-projeto.sh --nome pedidos-web --funcao PEDWEB --instalar     # macOS/Linux
+   ```
+   ```powershell
+   templates/cria-projeto.ps1 -Nome pedidos-web -Funcao PEDWEB -Instalar        # Windows
+   ```
 
-5. Configuração do Projeto:
+   O projeto vai para `projetos/pedidos-web`, com git próprio, o app `pedidos-web` e o fonte `protheus/pedweb.tlpp` (`U_PEDWEB`). Cada projeto precisa de nome de app e de função únicos: nomes repetidos se sobrescrevem no RPO.
 
-O script criará a pasta do projeto, inicializará um repositório Git vazio e configurará o sparse-checkout para baixar só a pasta `templates/po-ui/`.
-Em seguida, fará o fetch do branch principal do repositório template e aplicará um checkout.
-6. Inicialização do Projeto: Após mover os arquivos necessários, o script re-inicializa um novo repositório Git, adiciona todos os arquivos e faz o primeiro commit.
+2. Desenvolva fora do Protheus: `npm start` abre http://localhost:4200. O proxy leva `/api` para o REST do Docker com o login do `.env.local`.
 
-7. Vinculação a um Repositório Git Remoto: O script perguntará se você deseja vincular o projeto a um repositório Git remoto. Se escolher "S", será solicitado a inserir a URL do repositório remoto. Após a vinculação, o projeto será enviado (push) para o repositório remoto.
+3. Publique no Protheus: `npm run publica` faz o build, gera `dist/<app>.app` (pasta do app em minúsculas, como exige o `FWCallApp`) e compila o pacote e o fonte TLPP no appserver do Docker. `npm run publica -- --sem-compilar` só gera o pacote.
 
-8. Instalação de Dependências: Por fim, o script instala as dependências necessárias usando o comando npm i subsink.
+4. Abra no Protheus: o `FWCallApp` precisa de uma sessão logada, então a User Function (`U_PEDWEB`) deve ser chamada por um item de menu. Rodar a função direto como programa inicial do WebApp não funciona.
 
-9. Finalização: Uma mensagem de sucesso será exibida, indicando que o projeto foi criado com sucesso no diretório especificado.
+Testes: `npm test` (componentes) e `npm run test:publica` (empacotamento).
+
 ---
 
 ### Encerrando o Ambiente

@@ -1,0 +1,14 @@
+#include "tlpp-core.th"
+#include "totvs.ch"
+
+/*/{Protheus.doc} DKPOUI
+Abre o app PO UI "devkit-po-ui" pelo FWCallApp.
+O app fica no RPO como recurso devkit-po-ui.app (gerado por npm run publica).
+Use no menu ou como programa inicial do WebApp: U_DKPOUI.
+@type function
+@author protheus-devkit
+@since 05/12/2026
+/*/
+User Function DKPOUI()
+  FWCallApp("devkit-po-ui")
+Return

@@ -68,7 +68,7 @@ caso_compila() {
     local dir saida="$RAIZ/.agents/verifica-compila.log"
     dir="$(mktemp -d "${TMPDIR:-/tmp}/devkit teste.XXXX")"
     mkdir -p "$dir/tmp" "$(dirname "$saida")"
-    cp "$AQUI/fontes/"*.prw "$dir/"
+    cp "$AQUI/fontes/"*.prw "$AQUI/fontes/"*.html "$dir/"
     : > "$saida"
 
     TMPDIR="$dir/tmp" ferramenta compila --sem-reinicio "$dir/ok.prw" >> "$saida" 2>&1
@@ -93,6 +93,12 @@ caso_compila() {
     TMPDIR="$dir/tmp" ferramenta compila --sem-reinicio "$dir/utf8.prw" >> "$saida" 2>&1
     md5_depois="$(cksum < "$dir/utf8.prw")"
     checa "fonte já em CP1252 não é convertido de novo" test "$md5_antes" = "$md5_depois"
+
+    local recurso_antes recurso_saida
+    recurso_antes="$(cksum < "$dir/dk-recurso.html")"
+    recurso_saida="$(TMPDIR="$dir/tmp" ferramenta compila --sem-reinicio "$dir/dk-recurso.html" 2>&1)"
+    printf '%s\n' "$recurso_saida" >> "$saida"
+    checa "recurso (.html) não é convertido" bash -c '[[ "$1" == "$(cksum < "$2")" ]] && ! grep -q "Convertido" <<< "$3"' _ "$recurso_antes" "$dir/dk-recurso.html" "$recurso_saida"
 
     local errada
     errada="$(PROTHEUS_PASSWORD="$senha_falsa" TMPDIR="$dir/tmp" ferramenta compila --sem-reinicio "$dir/ok.prw" 2>&1)"

@@ -11,7 +11,7 @@ pgadmin4/*
 /SmartClient20.3.1.5/*
 .vscode/.advpl/*
 dbmonitor.ini
-/templates/projects/*
+/projetos/
 
 # Gerados pelo start.sh / start.ps1 ou baixados do Portal do Cliente
 .env

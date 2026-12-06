@@ -63,7 +63,11 @@ for arquivo in "${ARQUIVOS[@]}"; do
     [[ -f "$arquivo" ]] || { erro "Arquivo não encontrado: $arquivo"; exit 2; }
     absoluto="$(cd "$(dirname "$arquivo")" && pwd)/$(basename "$arquivo")"
     case "$absoluto" in *,*|*\;*) erro "Caminho com vírgula ou ponto e vírgula não é aceito: $absoluto"; exit 2 ;; esac
-    garantir_cp1252 "$absoluto" || exit 1
+    # Só fontes ADVPL/TLPP mudam de encoding; recursos (.app, imagens, .html) vão como estão.
+    extensao="$(printf '%s' "${absoluto##*.}" | tr '[:upper:]' '[:lower:]')"
+    case "$extensao" in
+        prw|prx|prg|tlpp|ch|th|aph|apw|ahu|apl|ppx|ppp) garantir_cp1252 "$absoluto" || exit 1 ;;
+    esac
     FONTES+=("$absoluto")
 done
 
