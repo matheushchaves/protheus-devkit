@@ -41,7 +41,7 @@ def montar_config(pasta: str, saida: str) -> dict:
     # A partir da 12.1.2410, a tela de login do WebApp é em PO UI.
     config.setdefault('POUILogin', os.environ.get('TIR_LOGIN_POUI') == '1')
     # Na tela em PO UI, o botão Entrar fica desligado com a senha vazia, e o TIR nem preenche
-    # senha vazia. Um espaço resolve, como no login manual (README, "Para acessar o Protheus Web").
+    # senha vazia. Um espaço resolve, como no login manual (README, "Início rápido", passo 5).
     if config['POUILogin'] and not config['Password']:
         config['Password'] = ' '
     config.setdefault('Language', 'pt-br')
