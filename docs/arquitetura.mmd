@@ -1,0 +1,26 @@
+flowchart LR
+    subgraph maquina["Sua máquina"]
+        nav["Navegador"]
+        dev["Editor ou agente de IA<br/>(ferramentas/)"]
+    end
+    subgraph docker["Docker"]
+        app["appserver<br/>WebApp e TCP :1234<br/>REST :8081"]
+        dba["dbaccess-postgres<br/>:7890"]
+        pg[("postgres-db :5432<br/>bancos protheus<br/>e smartview")]
+        lic["license :5555"]
+        pga["pgadmin :5050"]
+        sv["smartview :7017<br/>(opcional)"]
+        tir["tir<br/>(só durante o teste)"]
+    end
+    nav --> app
+    nav --> pga
+    nav --> sv
+    dev -->|compila| app
+    dev -->|sql| pg
+    dev -->|testa-tir| tir
+    tir -->|WebApp| app
+    app --> dba --> pg
+    app --> lic
+    pga --> pg
+    sv -->|REST| app
+    sv --> pg

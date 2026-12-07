@@ -51,37 +51,11 @@ O kit tem dois usos:
 
 ## Arquitetura
 
-```mermaid
-flowchart LR
-    subgraph maquina["Sua máquina"]
-        nav["Navegador"]
-        dev["Editor ou agente de IA<br/>(ferramentas/)"]
-    end
-    subgraph docker["Docker"]
-        app["appserver<br/>WebApp e TCP :1234<br/>REST :8081"]
-        dba["dbaccess-postgres<br/>:7890"]
-        pg[("postgres-db :5432<br/>bancos protheus<br/>e smartview")]
-        lic["license :5555"]
-        pga["pgadmin :5050"]
-        sv["smartview :7017<br/>(opcional)"]
-        tir["tir<br/>(só durante o teste)"]
-    end
-    nav --> app
-    nav --> pga
-    nav --> sv
-    dev -->|compila| app
-    dev -->|sql| pg
-    dev -->|testa-tir| tir
-    tir -->|WebApp| app
-    app --> dba --> pg
-    app --> lic
-    pga --> pg
-    sv -->|REST| app
-    sv --> pg
-```
+![Arquitetura: navegador e ferramentas na sua máquina; appserver, DBAccess, Postgres, license, pgAdmin, Smart View e TIR no Docker](docs/imagens/arquitetura.png)
 
-- Todas as imagens são oficiais da TOTVS (`totvsengpro`), exceto o pgAdmin e o Smart View.
+- Todas as imagens Docker são oficiais da TOTVS (`totvsengpro`), exceto o pgAdmin e o Smart View.
 - As versões das imagens de cada release ficam em `releases/<release>.env`.
+- O diagrama vem de `docs/arquitetura.mmd` (Mermaid). Se mudar o código, gere o PNG de novo.
 
 ---
 
