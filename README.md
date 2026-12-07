@@ -51,11 +51,16 @@ O kit tem dois usos:
 
 ## Arquitetura
 
-![Arquitetura: navegador e ferramentas na sua máquina; appserver, DBAccess, Postgres, license, pgAdmin, Smart View e TIR no Docker](docs/imagens/arquitetura.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/arquitetura-escuro.svg">
+  <img src="docs/imagens/arquitetura-claro.svg" alt="Arquitetura: o navegador e o editor ou agente de IA ficam fora do Docker; appserver, DBAccess, Postgres, License Server, pgAdmin, Smart View, TIR e analisador de código rodam no Docker">
+</picture>
 
+- **Caminho principal:** o navegador abre o WebApp no `appserver`, que lê e grava no Postgres pelo DBAccess.
+- **Ferramentas:** o editor ou agente de IA compila no `appserver`, lê o banco, roda o TIR e o analisador de código. O TIR e o analisador sobem só durante o uso.
 - Todas as imagens Docker são oficiais da TOTVS (`totvsengpro`), exceto o pgAdmin e o Smart View.
 - As versões das imagens de cada release ficam em `releases/<release>.env`.
-- O diagrama vem de `docs/arquitetura.mmd` (Mermaid). Se mudar o código, gere o PNG de novo.
+- O diagrama vem de `docs/arquitetura.archify.json`, feito com o [Archify](https://github.com/tt-a1i/archify). Para mudar, edite o JSON, gere o HTML com `finalize` e exporte os SVGs claro e escuro com `export-svg.mjs`.
 
 ---
 

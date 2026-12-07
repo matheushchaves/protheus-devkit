@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Arquitetura do protheus-devkit",
+    "output": "arquitetura.html",
+    "quality_profile": "showcase",
+    "locale": "pt-BR",
+    "translations": {
+      "legend.title": "Legenda",
+      "legend.architecture.frontend": "Interface web",
+      "legend.architecture.backend": "Serviço",
+      "legend.architecture.database": "Banco de dados",
+      "legend.architecture.security": "Licença",
+      "legend.architecture.external": "Fora do Docker"
+    }
+  },
+  "components": [
+    {
+      "id": "navegador",
+      "type": "external",
+      "label": "Navegador",
+      "sublabel": "você",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        200,
+        64
+      ]
+    },
+    {
+      "id": "smartview",
+      "type": "frontend",
+      "label": "Smart View",
+      "sublabel": "smartview :7017",
+      "tag": "opcional",
+      "pos": [
+        340,
+        40
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "pgadmin",
+      "type": "frontend",
+      "label": "pgAdmin 4",
+      "sublabel": "pgadmin :5050",
+      "tag": "abre no navegador",
+      "pos": [
+        930,
+        40
+      ],
+      "size": [
+        190,
+        72
+      ]
+    },
+    {
+      "id": "appserver",
+      "type": "backend",
+      "label": "appserver",
+      "sublabel": "WebApp/TCP :1234 · REST :8081",
+      "tag": "Protheus 12.1.2510",
+      "pos": [
+        340,
+        210
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "dbaccess",
+      "type": "backend",
+      "label": "DBAccess",
+      "sublabel": "dbaccess-postgres :7890",
+      "pos": [
+        650,
+        214
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "postgres-db :5432",
+      "tag": "bancos protheus e smartview",
+      "pos": [
+        930,
+        210
+      ],
+      "size": [
+        190,
+        72
+      ]
+    },
+    {
+      "id": "tir",
+      "type": "backend",
+      "label": "TIR",
+      "sublabel": "Firefox sem janela",
+      "tag": "só durante o teste",
+      "pos": [
+        340,
+        380
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "license",
+      "type": "security",
+      "label": "License Server",
+      "sublabel": "license :5555",
+      "pos": [
+        650,
+        384
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "dev",
+      "type": "external",
+      "label": "Editor ou agente de IA",
+      "sublabel": "ferramentas/ (.sh e .ps1)",
+      "pos": [
+        40,
+        550
+      ],
+      "size": [
+        210,
+        64
+      ]
+    },
+    {
+      "id": "analisador",
+      "type": "backend",
+      "label": "Analisador de código",
+      "sublabel": "regras SonarQube",
+      "tag": "só durante a análise",
+      "pos": [
+        340,
+        546
+      ],
+      "size": [
+        200,
+        72
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Docker",
+      "wraps": [
+        "smartview",
+        "pgadmin",
+        "appserver",
+        "dbaccess",
+        "postgres",
+        "tir",
+        "license",
+        "analisador"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "nav-webapp",
+      "from": "navegador",
+      "to": "appserver",
+      "label": "WebApp",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "left"
+    },
+    {
+      "id": "nav-smartview",
+      "from": "navegador",
+      "to": "smartview",
+      "label": "relatórios",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "smartview-rest",
+      "from": "smartview",
+      "to": "appserver",
+      "label": "REST",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "pgadmin-postgres",
+      "from": "pgadmin",
+      "to": "postgres",
+      "label": "SQL",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "appserver-dbaccess",
+      "from": "appserver",
+      "to": "dbaccess",
+      "label": "dados",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dbaccess-postgres",
+      "from": "dbaccess",
+      "to": "postgres",
+      "label": "SQL",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "appserver-license",
+      "from": "appserver",
+      "to": "license",
+      "label": "licença",
+      "variant": "security",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "tir-webapp",
+      "from": "tir",
+      "to": "appserver",
+      "label": "WebApp",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "dev-compila",
+      "from": "dev",
+      "to": "appserver",
+      "label": "compila",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "id": "dev-tir",
+      "from": "dev",
+      "to": "tir",
+      "label": "testa-tir",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "id": "dev-analisa",
+      "from": "dev",
+      "to": "analisador",
+      "label": "analisa",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dev-sql",
+      "from": "dev",
+      "to": "postgres",
+      "label": "sql (somente leitura)",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [
+        [
+          145,
+          660
+        ],
+        [
+          1025,
+          660
+        ]
+      ],
+      "labelSegment": 1
+    }
+  ]
+}
