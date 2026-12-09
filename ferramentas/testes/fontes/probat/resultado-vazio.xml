@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<testsuites name="tlppCore_tests" tests="0" ok="0" failures="0" skipped="0" >
+  <testsuite name="test_nao_compilado.tlpp" tests="0" skipped="0" failures="0" ok="0" >
+  </testsuite>
+</testsuites>

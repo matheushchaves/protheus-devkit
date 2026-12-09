@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<testsuites name="tlppCore_tests" tests="1" ok="1" failures="0" skipped="0" >
+  <testsuite name="test_dkdesc.tlpp" tests="1" skipped="0" failures="0" ok="1" >
+    <testcase id="1" classname="TEST.DEVKIT.PROBAT.TEST_DKDESC" name="Method:SEMDESCONTO() (1)" file="TEST_DKDESC.TLPP" line="75" description="desconto zero devolve o valor" >
+      <system-out>Folder: TEST/DEVKIT/PROBAT/ | Assert: EQUALS | Result: {N}-[200] | Expected: {N}-[200]</system-out>
+    </testcase>
+  </testsuite>
+  <testsuite name="test_nao_compilado.tlpp" tests="0" skipped="0" failures="0" ok="0" >
+  </testsuite>
+</testsuites>

@@ -28,9 +28,10 @@ O kit tem dois usos:
 8. [Banco de dados e pgAdmin](#banco-de-dados-e-pgadmin)
 9. [Telas web com PO UI](#telas-web-com-po-ui)
 10. [Relatórios com Smart View](#relatórios-com-smart-view)
-11. [Testes de interface com TIR](#testes-de-interface-com-tir)
-12. [Solução de problemas](#solução-de-problemas)
-13. [Estrutura do repositório](#estrutura-do-repositório)
+11. [Testes unitários com PROBAT](#testes-unitários-com-probat)
+12. [Testes de interface com TIR](#testes-de-interface-com-tir)
+13. [Solução de problemas](#solução-de-problemas)
+14. [Estrutura do repositório](#estrutura-do-repositório)
 
 ---
 
@@ -43,7 +44,7 @@ O kit tem dois usos:
 | Postgres | `localhost:5432` (banco `protheus`) | Banco de demonstração, empresa `99` |
 | pgAdmin 4 | http://localhost:5050 | Ver o banco numa interface web |
 | Smart View (opcional) | http://smartview.localhost:7017 | Relatórios, visões de dados e tabelas dinâmicas |
-| Ferramentas | `ferramentas/` | Compilar, analisar código, consultar o banco, ler logs e rodar testes TIR |
+| Ferramentas | `ferramentas/` | Compilar, analisar código, rodar testes unitários (PROBAT) e de interface (TIR), consultar o banco e ler logs |
 | TIDev | `ferramentas/TIDev.tlpp` | Consultas SQL e busca no RPO dentro do Protheus |
 | Template PO UI | `templates/po-ui/` | App Angular 21 + PO UI 21 aberto pelo `FWCallApp` |
 | Exemplos | `exemplos/` | Código comentado, um tema por pasta |
@@ -224,6 +225,7 @@ No Windows, troque `.sh` por `.ps1` e use as opções em estilo PowerShell (`-Se
 | `ferramentas/compila.sh <fonte>...` | Converte para CP1252, se preciso, e compila no appserver do Docker. Sai com erro se a compilação falhar. |
 | `ferramentas/sql.sh "<SELECT>"` | Consulta o banco em modo somente leitura. Dicionário sem sufixo: `sx2`, `sx3`, `six`... |
 | `ferramentas/logs.sh [--erros] [--linhas N]` | Mostra o `console.log` do appserver |
+| `ferramentas/testa-probat.sh [<teste.tlpp>...]` | Roda os testes unitários [PROBAT](#testes-unitários-com-probat) (TLPP) compilados no RPO. Sai com erro se algum falhar ou se nenhum for encontrado. |
 | `ferramentas/testa-tir.sh <teste.py>` | Roda um teste de interface [TIR](https://github.com/totvs/tir) contra o WebApp local |
 
 **Analisar** (cada linha: `fonte(linha) SEVERIDADE REGRA mensagem`):
@@ -358,6 +360,26 @@ O TOTVS Smart View (relatórios, visões de dados e tabelas dinâmicas) é opcio
 
 ---
 
+## Testes unitários com PROBAT
+
+O [PROBAT](https://github.com/totvs/tlpp-probat-samples) é o motor de testes nativo do tlppCore. Os testes são escritos em TLPP e testam código TLPP ou ADVPL do RPO. O `testa-probat` roda os testes num segundo appserver, dentro do container, sem derrubar o principal.
+
+1. Escreva os testes como em [`exemplos/probat/`](exemplos/probat/).
+2. Compile o código e os testes: `ferramentas/compila.sh <fontes>`.
+3. Rode: `ferramentas/testa-probat.sh <teste.tlpp>...` (sem argumento, roda todos). No Windows, use o `.ps1`.
+
+```text
+ok    TEST_DKDESC.TLPP(63) TEST_DKDESC:DESCONTOSIMPLES
+FALHA TEST_PEDIDO.TLPP(87) TEST_PEDIDO:ITEMVALIDO - obtido 20, esperado 21 (item valido entra no total)
+Resultado: 2 teste(s), 1 ok, 1 falha(s), 0 pulado(s)
+```
+
+- **Tempo:** cerca de 30 s por execução, quase todo na busca dos testes no RPO.
+- **Resultado:** o XML JUnit e a saída do appserver ficam em `ferramentas/.testa-probat/`.
+- **Release:** verificado na 2510. O `includes/tlpp-probat.th` veio do `tlpp.rpo` dessa release.
+
+---
+
 ## Testes de interface com TIR
 
 O [TIR](https://github.com/totvs/tir) (TOTVS Interface Robot) testa telas do WebApp com scripts Python. O `testa-tir` roda a imagem oficial (`totvsengpro/tir`) na rede do Docker, com Firefox sem janela, contra o seu Protheus local. A imagem do topo deste README é uma captura feita pelo TIR.
@@ -399,12 +421,13 @@ O [TIR](https://github.com/totvs/tir) (TOTVS Interface Robot) testa telas do Web
 | `start.sh`, `start.ps1` | Geram o `.env` e o `dbaccess.ini` e sobem o ambiente |
 | `releases/` | Um `.env` por release do Protheus, com as tags das imagens |
 | `config/` | `appserver.ini` e `pgadmin-servers.json`, montados nos containers |
-| `includes/` | Includes oficiais (`.ch` e `.th`) para compilação, os mesmos do analisador (fevereiro de 2025) |
+| `includes/` | Includes oficiais (`.ch` e `.th`) para compilação, os mesmos do analisador (fevereiro de 2025), mais o `tlpp-probat.th` (do `tlpp.rpo` da 2510) |
 | `templates/po-ui/` | App Angular 21 + PO UI 21 + `protheus-lib-core` 21, com o fonte `protheus/dkpoui.tlpp`, que abre o app com `FWCallApp` |
 | `templates/cria-projeto.*` | Cria um projeto novo a partir do template PO UI |
 | `projetos/` | Projetos criados pelo `cria-projeto` (fora do git do devkit; cada projeto tem o seu git) |
-| `ferramentas/` | `prepara-ia`, `analisa`, `compila`, `sql`, `logs`, `testa-tir`, `liga-smartview` (`.sh` e `.ps1`), `TIDev.tlpp` e `dbmonitor.exe` (monitor do DBAccess, Windows) |
+| `ferramentas/` | `prepara-ia`, `analisa`, `compila`, `testa-probat`, `sql`, `logs`, `testa-tir`, `liga-smartview` (`.sh` e `.ps1`), `TIDev.tlpp` e `dbmonitor.exe` (monitor do DBAccess, Windows) |
 | `exemplos/smartview-provedor/` | Objeto de negócio do Smart View em TLPP (clientes, `SA1`) |
+| `exemplos/probat/` | Testes unitários com PROBAT: função ADVPL e classe TLPP, com os testes |
 | `docs/` | Imagens deste README, specs e planos |
 | `AGENTS.md`, `CLAUDE.md` | Instruções para agentes de IA |
 
@@ -413,6 +436,8 @@ Para atualizar os includes depois de trocar `ANALISADOR_TAG` em `ferramentas/ia.
 ```bash
 docker run --rm --platform linux/amd64 -u "$(id -u):$(id -g)" -v "$PWD/includes:/out" --entrypoint sh totvsengpro/advpl-tlpp-code-analyzer:<tag> -c 'cp /bin/includes_padrao/* /out/'
 ```
+
+O `tlpp-probat.th` não vem nessa imagem. Ele sai do `tlpp.rpo` do appserver, com a função `tlpp.environment.getIncludesTLPP` (grava em `<rootpath>/includes`).
 
 ---
 

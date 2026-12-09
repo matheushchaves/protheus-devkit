@@ -75,3 +75,38 @@ carregar_credenciais() {
     PROTHEUS_USER="${PROTHEUS_USER:-${usuario_arq:-admin}}"
     PROTHEUS_PASSWORD="${PROTHEUS_PASSWORD:-$senha_arq}"
 }
+
+# Início do roteiro do advpls (TDS-CLI): saída no console e autenticação no appserver do Docker.
+# Quem chama roda carregar_credenciais antes. O roteiro tem a senha: grave numa pasta só do usuário.
+roteiro_autenticacao() {
+    printf 'showConsoleOutput=true\n\n'
+    printf '[authentication]\naction=authentication\nserver=localhost\nport=%s\nsecure=0\nbuild=AUTO\n' "$APPSERVER_PORTA"
+    printf 'environment=%s\nuser=%s\npsw=%s\n\n' "$APPSERVER_AMBIENTE" "$PROTHEUS_USER" "$PROTHEUS_PASSWORD"
+}
+
+# Remove programas do RPO (deleteProg do advpls). Quem chama roda carregar_credenciais antes.
+# Uso: remover_do_rpo <programa.ext>...   Retorna 0 se todos saíram do RPO.
+remover_do_rpo() {
+    (( $# > 0 )) || { erro "Informe os programas a remover do RPO."; return 2; }
+    local advpls tmp codigo
+    advpls="$(caminho_advpls)"
+    [[ -x "$advpls" ]] || { erro "Compilador não instalado. Rode ferramentas/prepara-ia.sh."; return 1; }
+    tmp="$(umask 077 && mktemp -d "${TMPDIR:-/tmp}/devkit-remove.XXXXXX")"
+    { roteiro_autenticacao; printf '[deleteProg]\naction=deleteProg\nprogram=%s\n' "$(IFS=,; echo "$*")"; } \
+        | iconv -f UTF-8 -t CP1252 > "$tmp/remove.ini"
+    # Logo depois de uma compilação, o appserver ainda reinicia serviços e recusa o login por alguns segundos.
+    local tentativa
+    for tentativa in 1 2 3; do
+        "$advpls" cli "$tmp/remove.ini" > "$tmp/saida.txt" 2>&1
+        codigo=$?
+        grep -q "User authenticated successfully" "$tmp/saida.txt" && break
+        [[ $tentativa -lt 3 ]] && sleep 10
+    done
+    if [[ $codigo -ne 0 ]] || ! grep -q "All programs successfully deleted" "$tmp/saida.txt"; then
+        erro "Não foi possível remover do RPO: $*"
+        grep -E '\[ERROR\]|\[WARN' "$tmp/saida.txt" | { if [[ -n "$PROTHEUS_PASSWORD" ]]; then grep -vF -- "$PROTHEUS_PASSWORD"; else cat; fi; } >&2 || true
+        rm -rf "$tmp"
+        return 1
+    fi
+    rm -rf "$tmp"
+}
