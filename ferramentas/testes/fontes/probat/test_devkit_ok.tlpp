@@ -1,0 +1,45 @@
+#include "tlpp-core.th"
+#include "tlpp-probat.th"
+
+namespace test.devkit.verifica
+
+using namespace tlpp.probat
+
+/*/{Protheus.doc} test_devkit_ok
+Teste do verifica-ia (caso probat) que sempre passa. Serve para rodar dois fontes
+numa chamada. Nao use como modelo: veja exemplos/probat.
+
+@type class
+@author protheus-devkit
+@since 09/12/2026
+/*/
+@TestFixture(owner='devkit')
+class test_devkit_ok
+    public method new() constructor
+
+    @Test('soma simples')
+    public method soma()
+endclass
+
+/*/{Protheus.doc} new
+Construtor.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return object, a propria instancia
+/*/
+method new() class test_devkit_ok
+return self
+
+/*/{Protheus.doc} soma
+Caso que passa: 1 + 1 = 2.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return logical, sempre .T.
+/*/
+method soma() class test_devkit_ok
+    assertEquals( 1 + 1, 2 )
+return .T.

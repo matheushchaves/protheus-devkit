@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Verifica os recursos de IA do protheus-devkit contra o ambiente Docker local.
 #
-# Uso: ferramentas/testes/verifica-ia.sh [prepara] [compila] [sql] [logs] [mcp] [analisa] [tir] [exemplos] [smartview]
-#      (sem argumentos, roda todos menos tir, que é lento, exemplos, que reinicia o appserver,
+# Uso: ferramentas/testes/verifica-ia.sh [prepara] [compila] [sql] [logs] [mcp] [analisa] [tir] [exemplos] [probat] [smartview]
+#      (sem argumentos, roda todos menos tir, que é lento, exemplos e probat, que reiniciam o appserver,
 #      e smartview, que exige o perfil do Smart View)
 # Com PWSH=<caminho do pwsh>, testa os scripts .ps1 em vez dos .sh.
 #
@@ -241,6 +241,42 @@ caso_tir() {
     checa "log do TIR gravado" bash -c 'find "$1/ferramentas/.testa-tir/log" -type f | grep -q .' _ "$RAIZ"
 }
 
+# Só roda pedido pelo nome: compila testes PROBAT, roda o testa-probat e reinicia o appserver.
+caso_probat() {
+    echo "== testa-probat"
+    local dir saida codigo
+    no_appserver() { (source "$RAIZ/ferramentas/lib/comum.sh" && definir_compose && "${COMPOSE[@]}" exec -T appserver "$@"); }
+    dir="$(mktemp -d "${TMPDIR:-/tmp}/devkit teste.XXXX")"
+    cp "$AQUI/fontes/probat/"*.tlpp "$dir/"
+
+    ferramenta compila --sem-reinicio "$dir/test_devkit_falha.tlpp" "$dir/test_devkit_ok.tlpp" >/dev/null 2>&1
+    checa "testes de verificação compilam" test $? -eq 0
+    saida="$(ferramenta testa-probat "$dir/test_devkit_falha.tlpp" 2>&1)"; codigo=$?
+    checa "teste com falha sai com código 1" test $codigo -eq 1
+    checa "FALHA mostra obtido e esperado" grep -qE '^FALHA TEST_DEVKIT_FALHA\.TLPP\([0-9]+\) .* - obtido 4, esperado 5' <<< "$saida"
+    checa "ERRO mostra o fonte e a linha do teste" grep -qE '^ERRO  TEST_DEVKIT_FALHA\.TLPP\([0-9]+\) .*U_DKNAOEXISTE' <<< "$saida"
+    saida="$(ferramenta testa-probat TEST_DEVKIT_OK.TLPP "$dir/test_devkit_falha.tlpp" 2>&1)"
+    checa "vários fontes numa chamada (e nome em maiúsculas)" bash -c 'grep -q "TEST_DEVKIT_OK.TLPP" <<< "$1" && grep -q "TEST_DEVKIT_FALHA.TLPP" <<< "$1"' _ "$saida"
+
+    no_appserver sh -c 'printf "<testsuites tests=\"9\" ok=\"9\" failures=\"0\" skipped=\"0\"></testsuites>" > /opt/totvs/protheus/protheus_data/system/devkit_probat.xml'
+    saida="$(ferramenta testa-probat test_nao_compilado.tlpp 2>&1)"; codigo=$?
+    checa "fonte não compilado: código 1, sem usar XML velho" bash -c '[[ $1 -eq 1 ]] && grep -q "Nenhum teste encontrado" <<< "$2"' _ $codigo "$saida"
+    ferramenta testa-probat "$dir/x.prw" >/dev/null 2>&1
+    checa "argumento que não é .tlpp: código 2" test $? -eq 2
+    no_appserver mkdir -p /tmp/devkit-probat/trava
+    saida="$(ferramenta testa-probat 2>&1)"; codigo=$?
+    checa "trava ocupada: código 1 e como liberar" bash -c '[[ $1 -eq 1 ]] && grep -q "rm -rf /tmp/devkit-probat/trava" <<< "$2"' _ $codigo "$saida"
+    no_appserver rm -rf /tmp/devkit-probat/trava
+
+    (source "$RAIZ/ferramentas/lib/comum.sh" && carregar_credenciais && remover_do_rpo test_devkit_falha.tlpp test_devkit_ok.tlpp) >/dev/null 2>&1
+    checa "testes de verificação saem do RPO" test $? -eq 0
+    saida="$(ferramenta testa-probat 2>&1)"
+    checa "todos os testes: nenhum resíduo da verificação" bash -c '! grep -qE "^(FALHA|ERRO) |TEST_DEVKIT" <<< "$1"' _ "$saida"
+    (source "$RAIZ/ferramentas/lib/comum.sh" && reiniciar_appserver) >/dev/null 2>&1
+    checa "appserver reiniciado (REST no ar)" test $? -eq 0
+    rm -rf "$dir"
+}
+
 # Só roda pedido pelo nome (exige ./start.sh --com-smartview e o assistente concluído).
 caso_smartview() {
     echo "== liga-smartview"
@@ -294,7 +330,7 @@ casos=("$@")
 [[ ${#casos[@]} -eq 0 ]] && casos=(prepara compila sql logs mcp analisa)
 for c in "${casos[@]}"; do
     case "$c" in
-        prepara|compila|sql|logs|mcp|analisa|tir|exemplos|smartview) "caso_$c" ;;
+        prepara|compila|sql|logs|mcp|analisa|tir|exemplos|probat|smartview) "caso_$c" ;;
         *) echo "Caso desconhecido: $c" >&2; exit 2 ;;
     esac
 done

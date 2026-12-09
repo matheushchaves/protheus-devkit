@@ -79,9 +79,7 @@ trap 'exit 130' INT TERM
 ROTEIRO="$TMP/compila.ini"
 PROGRAMAS="$(IFS=,; echo "${FONTES[*]}")"
 {
-    printf 'showConsoleOutput=true\n\n'
-    printf '[authentication]\naction=authentication\nserver=localhost\nport=%s\nsecure=0\nbuild=AUTO\n' "$APPSERVER_PORTA"
-    printf 'environment=%s\nuser=%s\npsw=%s\n\n' "$APPSERVER_AMBIENTE" "$PROTHEUS_USER" "$PROTHEUS_PASSWORD"
+    roteiro_autenticacao
     printf '[compile]\naction=compile\nprogram=%s\nrecompile=T\nincludes=%s\n' "$PROGRAMAS" "$RAIZ/includes"
 } | iconv -f UTF-8 -t CP1252 > "$ROTEIRO"
 

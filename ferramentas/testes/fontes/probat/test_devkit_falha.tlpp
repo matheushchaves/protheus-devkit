@@ -1,0 +1,76 @@
+#include "tlpp-core.th"
+#include "tlpp-probat.th"
+
+namespace test.devkit.verifica
+
+using namespace tlpp.probat
+
+/*/{Protheus.doc} test_devkit_falha
+Teste do verifica-ia (caso probat) que falha de proposito: um caso que passa,
+uma falha de assert e um erro de execucao. Nao use como modelo: veja exemplos/probat.
+
+@type class
+@author protheus-devkit
+@since 09/12/2026
+/*/
+@TestFixture(owner='devkit')
+class test_devkit_falha
+    public method new() constructor
+
+    @Test('caso que passa')
+    public method passa()
+
+    @Test('falha de assert de proposito')
+    public method falhaAssert()
+
+    @Test('erro de execucao de proposito')
+    public method erroExecucao()
+endclass
+
+/*/{Protheus.doc} new
+Construtor.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return object, a propria instancia
+/*/
+method new() class test_devkit_falha
+return self
+
+/*/{Protheus.doc} passa
+Caso que passa.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return logical, sempre .T.
+/*/
+method passa() class test_devkit_falha
+    assertTrue( .T. )
+return .T.
+
+/*/{Protheus.doc} falhaAssert
+Falha de assert de proposito: obtido 4, esperado 5.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return logical, sempre .T.
+/*/
+method falhaAssert() class test_devkit_falha
+    assertEquals( 2 + 2, 5 )
+return .T.
+
+/*/{Protheus.doc} erroExecucao
+Erro de execucao de proposito: chama uma funcao que nao existe.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return logical, sempre .T.
+/*/
+method erroExecucao() class test_devkit_falha
+    local xValor := &('U_DKNAOEXISTE()')
+    assertEquals( xValor, 1 )
+return .T.
