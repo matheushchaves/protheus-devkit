@@ -60,6 +60,7 @@ Use os scripts de `ferramentas/`. No Windows, use as versões `.ps1` com as mesm
 ## Regras deste repositório
 
 - **Encoding:** fontes ADVPL/TLPP (`.prw`, `.prx`, `.tlpp`, `.ch`, `.th`) são CP1252. O `compila` converte, mas prefira gravar já em CP1252.
+- **Scripts `.ps1`:** grave em UTF-8 **com BOM** quando tiverem acento. Sem BOM, o Windows PowerShell 5.1 lê o arquivo como ANSI e quebra os acentos. Confira com `ferramentas/testes/verifica-ia.sh ps1`.
 - **Senha:** nunca peça, leia, mostre ou grave a senha do Protheus. Ela fica em `.env.local`, que você não deve abrir.
 - **Compilação:** só no Docker local, sempre pelo `ferramentas/compila`. A skill `advpl-tlpp-compile` (pelo VS Code) só deve ser usada se o usuário pedir o VS Code.
 - **Banco:** só leitura pelo `ferramentas/sql`. Mudança de dados ou de dicionário é feita pelo Protheus (SIGACFG) ou por código, nunca por SQL direto.

@@ -1,4 +1,4 @@
-<#
+﻿<#
 Liga o Smart View ao Protheus local (Windows; também roda no PowerShell 7).
 Rode depois do assistente do agente (http://localhost:7019).
 

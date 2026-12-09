@@ -1,4 +1,4 @@
-<#
+﻿<#
 Prepara os recursos de IA do protheus-devkit (Windows; também roda no PowerShell 7 do macOS/Linux):
  - skills oficiais da TOTVS em .claude/skills/ e .agents/skills/
  - regras oficiais de código em .agents/totvs/AGENTS.md

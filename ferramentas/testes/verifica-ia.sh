@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Verifica os recursos de IA do protheus-devkit contra o ambiente Docker local.
 #
-# Uso: ferramentas/testes/verifica-ia.sh [prepara] [compila] [sql] [logs] [mcp] [analisa] [tir] [exemplos] [probat] [smartview]
+# Uso: ferramentas/testes/verifica-ia.sh [prepara] [compila] [sql] [logs] [mcp] [analisa] [ps1] [tir] [exemplos] [probat] [smartview]
 #      (sem argumentos, roda todos menos tir, que é lento, exemplos e probat, que reiniciam o appserver,
 #      e smartview, que exige o perfil do Smart View)
 # Com PWSH=<caminho do pwsh>, testa os scripts .ps1 em vez dos .sh.
@@ -198,6 +198,18 @@ caso_analisa() {
     rm -rf "$dir"
 }
 
+# Os .ps1 com acento precisam de BOM: sem ele, o Windows PowerShell 5.1 lê o arquivo como ANSI e quebra os acentos.
+caso_ps1() {
+    echo "== ps1 (encoding)"
+    local f sem_bom=()
+    while IFS= read -r f; do
+        LC_ALL=C grep -q '[^[:print:][:space:]]' "$RAIZ/$f" || continue
+        [[ "$(head -c 3 "$RAIZ/$f" | od -An -tx1 | tr -d ' \n')" == efbbbf ]] || sem_bom+=("$f")
+    done < <(git -C "$RAIZ" ls-files '*.ps1')
+    checa "todo .ps1 com acento tem BOM (Windows PowerShell 5.1)" test ${#sem_bom[@]} -eq 0
+    if (( ${#sem_bom[@]} > 0 )); then printf '          sem BOM: %s\n' "${sem_bom[@]}"; fi
+}
+
 # Só roda pedido pelo nome: compila os exemplos e reinicia o appserver.
 caso_exemplos() {
     echo "== exemplos"
@@ -356,10 +368,10 @@ caso_smartview() {
 }
 
 casos=("$@")
-[[ ${#casos[@]} -eq 0 ]] && casos=(prepara compila sql logs mcp analisa)
+[[ ${#casos[@]} -eq 0 ]] && casos=(prepara compila sql logs mcp analisa ps1)
 for c in "${casos[@]}"; do
     case "$c" in
-        prepara|compila|sql|logs|mcp|analisa|tir|exemplos|probat|smartview) "caso_$c" ;;
+        prepara|compila|sql|logs|mcp|analisa|ps1|tir|exemplos|probat|smartview) "caso_$c" ;;
         *) echo "Caso desconhecido: $c" >&2; exit 2 ;;
     esac
 done

@@ -1,4 +1,4 @@
-<#
+﻿<#
 Compila fontes ADVPL/TLPP no appserver do Docker local (Windows; também roda no PowerShell 7 do macOS/Linux).
 
 Uso: ferramentas/compila.ps1 [-SemReinicio] <fonte> [<fonte>...]
