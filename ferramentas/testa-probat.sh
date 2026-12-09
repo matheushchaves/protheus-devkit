@@ -75,7 +75,7 @@ fi
 
 # Uma execução por vez (trava com o PID do processo que roda os testes).
 if ! "${COMPOSE[@]}" exec -T appserver sh "$PASTA_CONTAINER/probat-roda.sh" trava >/dev/null; then
-    erro "Já há um testa-probat rodando. Se não houver, libere com: docker compose exec appserver rm -rf $TRAVA"
+    erro "Já há um testa-probat rodando. Se não houver, libere (na raiz do repositório) com: docker compose exec appserver rm -rf $TRAVA"
     exit 1
 fi
 TRAVA_MINHA=1

@@ -41,7 +41,7 @@ Resultado: 11 teste(s), 9 ok, 2 falha(s), 0 pulado(s)
 #include "totvs.ch"
 #include "tlpp-probat.th"
 
-namespace test.devkit.probat     // espelha a pasta do teste
+namespace test.devkit.probat     // o PROBAT mostra como a pasta do teste
 
 using namespace tlpp.probat      // asserts sem o prefixo tlpp.probat.
 
