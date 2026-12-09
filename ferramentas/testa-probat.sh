@@ -14,7 +14,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/comum.sh"
 
 SAIDA="$RAIZ/ferramentas/.testa-probat"
 CONFIG="$RAIZ/config/appserver.ini"
-TRAVA=/tmp/devkit-probat/trava
+PASTA_CONTAINER=/tmp/devkit-probat
+TRAVA="$PASTA_CONTAINER/trava"
 INI_NOME=appserver_probat.ini
 XML_NOME=devkit_probat.xml
 LIMITE_SEGUNDOS=600
@@ -52,7 +53,7 @@ TRAVA_MINHA=0
 limpar() {
     rm -rf "$TMP"
     if [[ $TRAVA_MINHA -eq 1 ]]; then
-        "${COMPOSE[@]}" exec -T appserver rm -rf "$TRAVA" "/opt/totvs/appserver/$INI_NOME" >/dev/null 2>&1 || true
+        "${COMPOSE[@]}" exec -T appserver rm -rf "$TRAVA" "$PASTA_CONTAINER/probat-roda.sh" "/opt/totvs/appserver/$INI_NOME" >/dev/null 2>&1 || true
     fi
 }
 trap limpar EXIT
@@ -66,15 +67,18 @@ trap 'exit 130' INT TERM
 } > "$TMP/$INI_NOME"
 
 # Uma execução por vez: mkdir é atômico.
-if ! "${COMPOSE[@]}" exec -T appserver sh -c 'mkdir -p "$(dirname "$1")" && mkdir "$1"' sh "$TRAVA" >/dev/null 2>&1; then
+if ! "${COMPOSE[@]}" exec -T appserver sh -c "mkdir -p $PASTA_CONTAINER && mkdir $TRAVA" >/dev/null 2>&1; then
     erro "Já há um testa-probat rodando. Se não houver, libere com: docker compose exec appserver rm -rf $TRAVA"
     exit 1
 fi
 TRAVA_MINHA=1
 
 # O -ini= do appserver só aceita um nome de arquivo na pasta dele.
-"${COMPOSE[@]}" cp "$TMP/$INI_NOME" "appserver:/opt/totvs/appserver/$INI_NOME" >/dev/null 2>&1 \
-    || { erro "Não foi possível copiar o INI do PROBAT para o container do appserver."; exit 1; }
+if ! "${COMPOSE[@]}" cp "$TMP/$INI_NOME" "appserver:/opt/totvs/appserver/$INI_NOME" >/dev/null 2>&1 \
+    || ! "${COMPOSE[@]}" cp "$RAIZ/ferramentas/lib/probat-roda.sh" "appserver:$PASTA_CONTAINER/probat-roda.sh" >/dev/null 2>&1; then
+    erro "Não foi possível copiar os arquivos do PROBAT para o container do appserver."
+    exit 1
+fi
 
 rm -rf "$SAIDA"
 mkdir -p "$SAIDA"
@@ -82,13 +86,8 @@ ARGS_RUN=()
 (( ${#FONTES[@]} > 0 )) && ARGS_RUN=(type:source "${FONTES[@]}")
 echo "Rodando os testes PROBAT (cerca de 30 s)..."
 set +e
-# Apaga o resultado anterior no mesmo comando, para nunca ler um XML velho.
-"${COMPOSE[@]}" exec -T appserver sh -c '
-    raiz="$1"; ambiente="$2"; xml="$3"; ini="$4"; limite="$5"; shift 5
-    rm -f "$raiz/system/$xml"
-    cd /opt/totvs/appserver || exit 97
-    exec timeout "$limite" ./appsrvlinux -console -consolelog -allowexit -ini="$ini" -run=tlpp.probat.run -env="$ambiente" "$@"
-' sh "$ROOTPATH" "$APPSERVER_AMBIENTE" "$XML_NOME" "$INI_NOME" "$LIMITE_SEGUNDOS" ${ARGS_RUN[@]+"${ARGS_RUN[@]}"} \
+"${COMPOSE[@]}" exec -T appserver sh "$PASTA_CONTAINER/probat-roda.sh" \
+    "$ROOTPATH" "$APPSERVER_AMBIENTE" "$XML_NOME" "$INI_NOME" "$LIMITE_SEGUNDOS" ${ARGS_RUN[@]+"${ARGS_RUN[@]}"} \
     > "$SAIDA/saida.txt" 2>&1
 CODIGO_RUN=$?
 set -e

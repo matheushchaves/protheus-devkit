@@ -282,6 +282,9 @@ caso_probat() {
 
     (source "$RAIZ/ferramentas/lib/comum.sh" && carregar_credenciais && remover_do_rpo test_devkit_falha.tlpp test_devkit_ok.tlpp) >/dev/null 2>&1
     checa "testes de verificação saem do RPO" test $? -eq 0
+    ferramenta compila --sem-reinicio "$dir/test_devkit_ok.tlpp" >/dev/null 2>&1
+    (source "$RAIZ/ferramentas/lib/comum.sh" && carregar_credenciais && remover_do_rpo test_devkit_ok.tlpp) >/dev/null 2>&1
+    checa "remoção logo depois de compilar (appserver ocupado)" test $? -eq 0
     saida="$(ferramenta testa-probat 2>&1)"
     checa "todos os testes: nenhum resíduo da verificação" bash -c '! grep -qE "^(FALHA|ERRO) |TEST_DEVKIT" <<< "$1"' _ "$saida"
     (source "$RAIZ/ferramentas/lib/comum.sh" && reiniciar_appserver) >/dev/null 2>&1

@@ -94,8 +94,14 @@ remover_do_rpo() {
     tmp="$(umask 077 && mktemp -d "${TMPDIR:-/tmp}/devkit-remove.XXXXXX")"
     { roteiro_autenticacao; printf '[deleteProg]\naction=deleteProg\nprogram=%s\n' "$(IFS=,; echo "$*")"; } \
         | iconv -f UTF-8 -t CP1252 > "$tmp/remove.ini"
-    "$advpls" cli "$tmp/remove.ini" > "$tmp/saida.txt" 2>&1
-    codigo=$?
+    # Logo depois de uma compilação, o appserver ainda reinicia serviços e recusa o login por alguns segundos.
+    local tentativa
+    for tentativa in 1 2 3; do
+        "$advpls" cli "$tmp/remove.ini" > "$tmp/saida.txt" 2>&1
+        codigo=$?
+        grep -q "User authenticated successfully" "$tmp/saida.txt" && break
+        [[ $tentativa -lt 3 ]] && sleep 10
+    done
     if [[ $codigo -ne 0 ]] || ! grep -q "All programs successfully deleted" "$tmp/saida.txt"; then
         erro "Não foi possível remover do RPO: $*"
         grep -E '\[ERROR\]|\[WARN' "$tmp/saida.txt" | { if [[ -n "$PROTHEUS_PASSWORD" ]]; then grep -vF -- "$PROTHEUS_PASSWORD"; else cat; fi; } >&2 || true
