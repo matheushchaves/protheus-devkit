@@ -1,4 +1,4 @@
-<#
+﻿<#
 Cria um projeto PO UI a partir do template templates/po-ui (Windows; também roda no PowerShell 7).
 
 Uso: templates/cria-projeto.ps1 [-Nome <app>] [-Funcao <FUNCAO>] [-Destino <pasta>] [-Instalar] [-SemGit]

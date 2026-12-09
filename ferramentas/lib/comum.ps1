@@ -1,4 +1,4 @@
-# Funções comuns dos scripts de ferramentas/ (Windows PowerShell 5.1 e PowerShell 7).
+﻿# Funções comuns dos scripts de ferramentas/ (Windows PowerShell 5.1 e PowerShell 7).
 # Uso: . (Join-Path $PSScriptRoot 'lib/comum.ps1')
 
 $Raiz = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path

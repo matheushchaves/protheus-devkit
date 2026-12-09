@@ -1,4 +1,4 @@
-<#
+﻿<#
 Roda os testes unitários PROBAT (TLPP) já compilados no RPO do Docker local (Windows; também roda no PowerShell 7).
 
 Uso: ferramentas/testa-probat.ps1 [<teste.tlpp>...]

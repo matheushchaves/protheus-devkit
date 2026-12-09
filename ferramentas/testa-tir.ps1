@@ -1,4 +1,4 @@
-<#
+﻿<#
 Roda um teste TIR (interface do WebApp) contra o Protheus do Docker local, com a imagem oficial (Windows; também roda no PowerShell 7).
 
 Uso: ferramentas/testa-tir.ps1 <teste.py>

@@ -1,4 +1,4 @@
-<#
+﻿<#
 Analisa fontes ADVPL/TLPP com o analisador oficial da TOTVS (regras SonarQube), em Docker (Windows; também roda no PowerShell 7).
 
 Uso: ferramentas/analisa.ps1 <fonte|pasta> [<fonte|pasta>...]

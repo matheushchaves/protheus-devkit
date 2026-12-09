@@ -1,4 +1,4 @@
-<#
+﻿<#
 Mostra o console.log do appserver do Docker local (Windows; também roda no PowerShell 7).
 
 Uso: ferramentas/logs.ps1 [-Linhas N] [-Erros]

@@ -1,4 +1,4 @@
-<#
+﻿<#
 Consulta o banco Protheus do Docker local em modo somente leitura (Windows; também roda no PowerShell 7).
 
 Uso: ferramentas/sql.ps1 "<SELECT ...>"
