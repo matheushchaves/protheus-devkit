@@ -10,7 +10,7 @@
 import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const NENHUM_TESTE = 'Nenhum teste encontrado. Compile os testes com ferramentas/compila.sh e confira o nome do fonte.';
+const NENHUM_TESTE = 'Nenhum teste encontrado. Compile os testes com ferramentas/compila e confira o nome do fonte.';
 const ENTIDADES = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
 // Atributos podem ter ">" e quebras de linha dentro das aspas.
 const ATRIBUTOS = '((?:[^>"]|"[^"]*")*?)';
@@ -22,12 +22,16 @@ const DICAS = {
   'invalid character found': 'use só ASCII na descrição do @Test',
   'exceeded tolerance for numeric in description string': 'use menos números na descrição do @Test',
 };
-const OBTIDO_ESPERADO = /Result:\s*\{[^}]*\}-\[([\s\S]*?)\]\s*\|\s*Expected:\s*\{[^}]*\}-\[([\s\S]*?)\]/;
+// O esperado termina no "]" seguido de outro campo ("| Description:") ou do fim: o valor pode ter colchetes.
+const OBTIDO_ESPERADO = /Result:\s*\{[^}]*\}-\[([\s\S]*?)\]\s*\|\s*Expected:\s*\{[^}]*\}-\[([\s\S]*?)\](?=\s*(?:\|\s*\w+:|$))/;
 
 /** Converte os bytes do XML (CP1252) em texto. */
 export function decodificar(bytes) {
   return new TextDecoder('windows-1252').decode(bytes);
 }
+
+// Uma linha por caso: quebras de linha e espaços repetidos viram um espaço.
+const umaLinha = (texto) => texto.replace(/\s+/g, ' ').trim();
 
 function desescapar(texto) {
   return texto.replace(/&(#x[0-9a-f]+|#\d+|lt|gt|amp|quot|apos);/gi, (_, e) => {
@@ -53,8 +57,8 @@ function nomeDoCaso(caso) {
 
 function linhaDeFalha(prefixo, caso, nome, falha, saida) {
   const valores = saida.match(OBTIDO_ESPERADO);
-  const detalhe = valores ? `obtido ${valores[1]}, esperado ${valores[2]}` : (falha.message ?? '').trim();
-  const descricao = caso.description ? ` (${caso.description})` : '';
+  const detalhe = valores ? `obtido ${umaLinha(valores[1])}, esperado ${umaLinha(valores[2])}` : umaLinha(falha.message ?? '');
+  const descricao = caso.description ? ` (${umaLinha(caso.description)})` : '';
   return `${prefixo} ${caso.file}(${caso.line}) ${nome} - ${detalhe}${descricao}`;
 }
 
@@ -62,7 +66,7 @@ function linhaDeErro(caso, nome, mensagem) {
   const linhas = mensagem.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   for (const linha of linhas) {
     const m = linha.match(ERRO_COM_LINHA);
-    if (m) return `ERRO  ${m[2]}(${m[3]}) ${nome} - ${m[1].trim()}`;
+    if (m) return `ERRO  ${m[2]}(${m[3]}) ${nome} - ${umaLinha(m[1])}`;
   }
   const primeira = linhas.find((l) => !l.startsWith('THREAD ERROR')) ?? '';
   const dica = DICAS[primeira] ? ` (${DICAS[primeira]})` : '';
@@ -96,7 +100,7 @@ export function formatar(xml) {
   const semTestes = numero('tests') === 0 ? [] : [...xml.matchAll(new RegExp(`<testsuite\\b${ATRIBUTOS}>`, 'g'))]
     .map((m) => atributos(m[1]))
     .filter((s) => /\.tlpp$/i.test(s.name ?? '') && (Number.parseInt(s.tests ?? '0', 10) || 0) === 0)
-    .map((s) => `Nenhum teste encontrado em ${s.name}. Compile o teste com ferramentas/compila.sh e confira o nome do fonte.`);
+    .map((s) => `Nenhum teste encontrado em ${s.name}. Compile o teste com ferramentas/compila e confira o nome do fonte.`);
   linhas.push(...semTestes);
   if (numero('tests') === 0) linhas.push(NENHUM_TESTE);
   linhas.push(`Resultado: ${numero('tests')} teste(s), ${numero('ok')} ok, ${numero('failures')} falha(s), ${numero('skipped')} pulado(s)`);

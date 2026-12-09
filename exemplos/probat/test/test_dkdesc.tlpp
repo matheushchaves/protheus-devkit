@@ -2,7 +2,7 @@
 #include "totvs.ch"
 #include "tlpp-probat.th"
 
-// O namespace espelha a pasta do teste: o PROBAT usa isso para preencher a pasta (folder) no resultado.
+// O PROBAT mostra o namespace como a pasta do teste no resultado (TEST/DEVKIT/PROBAT/).
 namespace test.devkit.probat
 
 // Importa os asserts (assertEquals, assertTrue...) sem o prefixo tlpp.probat.

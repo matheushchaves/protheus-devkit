@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Verifica os recursos de IA do protheus-devkit contra o ambiente Docker local.
 #
-# Uso: ferramentas/testes/verifica-ia.sh [prepara] [compila] [sql] [logs] [mcp] [analisa] [ps1] [tir] [exemplos] [probat] [smartview]
+# Uso: ferramentas/testes/verifica-ia.sh [prepara] [compila] [sql] [logs] [mcp] [analisa] [ps1] [lib] [tir] [exemplos] [probat] [smartview]
 #      (sem argumentos, roda todos menos tir, que é lento, exemplos e probat, que reiniciam o appserver,
 #      e smartview, que exige o perfil do Smart View)
 # Com PWSH=<caminho do pwsh>, testa os scripts .ps1 em vez dos .sh.
@@ -198,6 +198,39 @@ caso_analisa() {
     rm -rf "$dir"
 }
 
+# Funções de ferramentas/lib/comum.sh com um advpls falso (não precisa do ambiente).
+caso_lib() {
+    echo "== lib (comum.sh)"
+    local dir saida
+    dir="$(mktemp -d "${TMPDIR:-/tmp}/devkit teste.XXXX")"
+    mkdir -p "$dir/tmp"
+    cat > "$dir/advpls" <<'EOS'
+#!/bin/sh
+echo x >> "$(dirname "$0")/chamadas"
+case "$ADVPLS_FALSO" in
+    ocupado) echo "[ERROR] Authentication error: Server returned a non numeric value. See AppServer log console for details." ;;
+    senha) echo "[ERROR] Authentication error: Could not authenticate. Invalid user and/or password." ;;
+esac
+exit 255
+EOS
+    chmod +x "$dir/advpls"
+    # Chamador com set -e, como os scripts de ferramentas/.
+    remover() {
+        rm -f "$dir/chamadas"
+        (set -euo pipefail
+         source "$RAIZ/ferramentas/lib/comum.sh"
+         caminho_advpls() { echo "$dir/advpls"; }
+         PROTHEUS_USER=admin PROTHEUS_PASSWORD=senha-falsa TMPDIR="$dir/tmp" ADVPLS_FALSO="$1" remover_do_rpo x.tlpp) 2>&1
+    }
+    saida="$(remover senha)"
+    checa "remover_do_rpo com set -e no chamador: explica a falha" grep -q "Não foi possível remover do RPO" <<< "$saida"
+    checa "senha errada: uma tentativa só" test "$(wc -l < "$dir/chamadas" | tr -d ' ')" = 1
+    saida="$(remover ocupado)"
+    checa "appserver ocupado: tenta 3 vezes" test "$(wc -l < "$dir/chamadas" | tr -d ' ')" = 3
+    checa "roteiro com a senha não sobra no temporário" test -z "$(ls -A "$dir/tmp")"
+    rm -rf "$dir"
+}
+
 # Os .ps1 com acento precisam de BOM: sem ele, o Windows PowerShell 5.1 lê o arquivo como ANSI e quebra os acentos.
 caso_ps1() {
     echo "== ps1 (encoding)"
@@ -291,7 +324,7 @@ caso_probat() {
     checa "argumento que não é .tlpp: código 2" test $? -eq 2
     no_appserver mkdir -p /tmp/devkit-probat/trava
     saida="$(ferramenta testa-probat 2>&1)"; codigo=$?
-    checa "trava ocupada: código 1 e como liberar" bash -c '[[ $1 -eq 1 ]] && grep -q "rm -rf /tmp/devkit-probat/trava" <<< "$2"' _ $codigo "$saida"
+    checa "trava ocupada: código 1 e como liberar" bash -c '[[ $1 -eq 1 ]] && grep -q "rm -rf /tmp/devkit-probat/trava" <<< "$2" && grep -q "raiz do repositório" <<< "$2"' _ $codigo "$saida"
     no_appserver rm -rf /tmp/devkit-probat/trava
     no_appserver sh -c 'mkdir -p /tmp/devkit-probat/trava && echo 999999 > /tmp/devkit-probat/trava/pid'
     saida="$(ferramenta testa-probat TEST_DEVKIT_OK.TLPP 2>&1)"; codigo=$?
@@ -368,10 +401,10 @@ caso_smartview() {
 }
 
 casos=("$@")
-[[ ${#casos[@]} -eq 0 ]] && casos=(prepara compila sql logs mcp analisa ps1)
+[[ ${#casos[@]} -eq 0 ]] && casos=(prepara compila sql logs mcp analisa ps1 lib)
 for c in "${casos[@]}"; do
     case "$c" in
-        prepara|compila|sql|logs|mcp|analisa|ps1|tir|exemplos|probat|smartview) "caso_$c" ;;
+        prepara|compila|sql|logs|mcp|analisa|ps1|lib|tir|exemplos|probat|smartview) "caso_$c" ;;
         *) echo "Caso desconhecido: $c" >&2; exit 2 ;;
     esac
 done

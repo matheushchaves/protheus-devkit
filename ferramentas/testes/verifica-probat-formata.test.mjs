@@ -69,7 +69,7 @@ test('zero testes: aviso e código 1', () => {
 
 test('vários fontes com um sem testes: aviso do fonte e código 1', () => {
   const r = formatar(ler('resultado-parcial.xml'));
-  assert.ok(r.linhas.includes('Nenhum teste encontrado em test_nao_compilado.tlpp. Compile o teste com ferramentas/compila.sh e confira o nome do fonte.'));
+  assert.ok(r.linhas.includes('Nenhum teste encontrado em test_nao_compilado.tlpp. Compile o teste com ferramentas/compila e confira o nome do fonte.'));
   assert.equal(r.codigo, 1);
 });
 
@@ -77,6 +77,21 @@ test('linha ERRO dá código 1 mesmo com failures=0 no cabeçalho', () => {
   const r = formatar(ler('resultado-erro-sem-contagem.xml'));
   assert.ok(r.linhas.some((l) => l.startsWith('ERRO  TEST_PEDIDO.TLPP(62)')));
   assert.equal(r.codigo, 1);
+});
+
+test('zero testes: a dica serve para .sh e .ps1', () => {
+  assert.ok(formatar(ler('resultado-vazio.xml')).linhas.includes(
+    'Nenhum teste encontrado. Compile os testes com ferramentas/compila e confira o nome do fonte.'));
+});
+
+test('quebra de linha no valor ou na descrição: continua uma linha por caso', () => {
+  assert.ok(formatar(ler('resultado-formato.xml')).linhas.includes(
+    'FALHA TEST_TEXTO.TLPP(20) TEST_TEXTO:QUEBRA - obtido linha1 linha2, esperado linha1 (texto com quebra de linha)'));
+});
+
+test('valor com colchetes sai inteiro', () => {
+  assert.ok(formatar(ler('resultado-formato.xml')).linhas.includes(
+    'FALHA TEST_TEXTO.TLPP(30) TEST_TEXTO:COLCHETES - obtido [a], esperado [b]'));
 });
 
 test('CLI com arquivo inexistente: ERRO e código 1', () => {

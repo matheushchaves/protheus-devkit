@@ -80,7 +80,7 @@ function Invoke-TestaProbat([string]$Tmp) {
     # Uma execução por vez (trava com o PID do processo que roda os testes).
     Invoke-Compose @('exec', '-T', 'appserver', 'sh', "$pastaContainer/probat-roda.sh", 'trava') | Out-Null
     if ($LASTEXITCODE -ne 0) {
-        Write-Erro "Já há um testa-probat rodando. Se não houver, libere com: docker compose exec appserver rm -rf $trava"
+        Write-Erro "Já há um testa-probat rodando. Se não houver, libere (na raiz do repositório) com: docker compose exec appserver rm -rf $trava"
         return 1
     }
     $script:travaMinha = $true

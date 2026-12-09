@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<testsuites name="tlppCore_tests" tests="2" ok="0" failures="2" skipped="0" >
+  <testsuite name="test_texto.tlpp" tests="2" skipped="0" failures="2" ok="0" >
+    <testcase id="1" classname="TEST.DEVKIT.TEST_TEXTO" name="Method:QUEBRA() (1)" file="TEST_TEXTO.TLPP" line="20" description="texto com
+quebra de linha" >
+      <failure type="Warning" message="different val">
+        <system-out>Folder: TEST/DEVKIT/ | Assert: EQUALS | Result: {C}-[linha1
+linha2] | Expected: {C}-[linha1]</system-out>
+      </failure>
+    </testcase>
+    <testcase id="2" classname="TEST.DEVKIT.TEST_TEXTO" name="Method:COLCHETES() (2)" file="TEST_TEXTO.TLPP" line="30" description="" >
+      <failure type="Warning" message="different val">
+        <system-out>Folder: TEST/DEVKIT/ | Assert: EQUALS | Result: {C}-[[a]] | Expected: {C}-[[b]] | Description: lista</system-out>
+      </failure>
+    </testcase>
+  </testsuite>
+</testsuites>

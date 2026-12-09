@@ -86,27 +86,27 @@ roteiro_autenticacao() {
 
 # Remove programas do RPO (deleteProg do advpls). Quem chama roda carregar_credenciais antes.
 # Uso: remover_do_rpo <programa.ext>...   Retorna 0 se todos saíram do RPO.
-remover_do_rpo() {
-    (( $# > 0 )) || { erro "Informe os programas a remover do RPO."; return 2; }
-    local advpls tmp codigo
+# Roda num subshell: o trap apaga o roteiro (que tem a senha) até com Ctrl+C, sem mexer nos traps de quem chama.
+remover_do_rpo() (
+    (( $# > 0 )) || { erro "Informe os programas a remover do RPO."; exit 2; }
+    # Sem "local": o trap roda depois que a função termina e ainda precisa do $tmp (o subshell já isola as variáveis).
+    codigo=0
     advpls="$(caminho_advpls)"
-    [[ -x "$advpls" ]] || { erro "Compilador não instalado. Rode ferramentas/prepara-ia.sh."; return 1; }
+    [[ -x "$advpls" ]] || { erro "Compilador não instalado. Rode ferramentas/prepara-ia.sh."; exit 1; }
     tmp="$(umask 077 && mktemp -d "${TMPDIR:-/tmp}/devkit-remove.XXXXXX")"
+    trap 'rm -rf "$tmp"' EXIT
     { roteiro_autenticacao; printf '[deleteProg]\naction=deleteProg\nprogram=%s\n' "$(IFS=,; echo "$*")"; } \
         | iconv -f UTF-8 -t CP1252 > "$tmp/remove.ini"
-    # Logo depois de uma compilação, o appserver ainda reinicia serviços e recusa o login por alguns segundos.
-    local tentativa
+    # Logo depois de uma compilação, o appserver ainda reinicia serviços e recusa o login por alguns segundos
+    # ("non numeric value"). Senha errada não muda com o tempo: não tenta de novo.
     for tentativa in 1 2 3; do
-        "$advpls" cli "$tmp/remove.ini" > "$tmp/saida.txt" 2>&1
-        codigo=$?
-        grep -q "User authenticated successfully" "$tmp/saida.txt" && break
-        [[ $tentativa -lt 3 ]] && sleep 10
+        "$advpls" cli "$tmp/remove.ini" > "$tmp/saida.txt" 2>&1 && codigo=0 || codigo=$?
+        grep -q "non numeric value" "$tmp/saida.txt" || break
+        if (( tentativa < 3 )); then sleep 10; fi
     done
     if [[ $codigo -ne 0 ]] || ! grep -q "All programs successfully deleted" "$tmp/saida.txt"; then
         erro "Não foi possível remover do RPO: $*"
         grep -E '\[ERROR\]|\[WARN' "$tmp/saida.txt" | { if [[ -n "$PROTHEUS_PASSWORD" ]]; then grep -vF -- "$PROTHEUS_PASSWORD"; else cat; fi; } >&2 || true
-        rm -rf "$tmp"
-        return 1
+        exit 1
     fi
-    rm -rf "$tmp"
-}
+)
