@@ -126,6 +126,8 @@ caso_sql() {
     checa "escrita é bloqueada (somente leitura)" test $? -ne 0
     out="$(ferramenta sql "select table_schema from information_schema.views where table_name = 'sx3'" 2>&1)"
     checa "view sx3 só existe no schema dic" bash -c 'grep -q "dic" <<< "$1" && ! grep -qw "public" <<< "$1"' _ "$out"
+    # A senha cifrada do dbaccess.ini não é UTF-8. Regravar o arquivo como texto troca os bytes por U+FFFD (EF BF BD).
+    checa "dbaccess.ini com a senha cifrada intacta" bash -c '! LC_ALL=C grep -q $'"'"'\xef\xbf\xbd'"'"' "$1"' _ "$RAIZ/dbaccess.ini"
 }
 
 caso_logs() {

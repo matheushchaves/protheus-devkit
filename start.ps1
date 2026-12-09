@@ -78,9 +78,16 @@ docker run --rm --platform linux/amd64 `
         -g 'LicenseServer=license;LicensePort=5555'
 if ($LASTEXITCODE -ne 0) { throw "Falha ao gerar o dbaccess.ini." }
 
-$dbaccessIni = (Get-Content "dbaccess.ini") -replace '!', '=' -replace '@', ';'
-Remove-Item -Force "dbaccess.ini"
-$dbaccessIni | Set-Content "dbaccess.ini"
+# A senha cifrada que o dbaccesscfg grava nao e UTF-8: Get-Content/Set-Content (UTF-8 no PowerShell 7)
+# troca esses bytes por U+FFFD, e o DBAccess deixa de entrar no Postgres. Latin-1 le e grava cada byte como esta.
+# So a linha ConnectionString usa ! e @ no lugar de = e ;.
+$latin1 = [System.Text.Encoding]::GetEncoding(28591)
+$caminhoIni = Join-Path $PWD.Path "dbaccess.ini"
+$textoIni = [System.IO.File]::ReadAllText($caminhoIni, $latin1)
+$textoIni = [regex]::Replace($textoIni, '(?m)^ConnectionString=[^\r\n]*', { param($m) $m.Value -replace '!', '=' -replace '@', ';' })
+# No Linux o arquivo nasce com dono root: apagar e criar de novo evita erro de permissao.
+Remove-Item -Force $caminhoIni
+[System.IO.File]::WriteAllText($caminhoIni, $textoIni, $latin1)
 
 # 4. Sobe tudo
 if ($useComposeV2) { docker compose up -d } else { docker-compose up -d }

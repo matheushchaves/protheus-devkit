@@ -387,6 +387,7 @@ O [TIR](https://github.com/totvs/tir) (TOTVS Interface Robot) testa telas do Web
 | Compilar o TIDev acusa `Duplicated function` | A versão `.prw` antiga ainda está no RPO | Remova o `TIDEV.PRW` do RPO ([TIDev](#tidev-consultas-e-rpo-dentro-do-protheus)) |
 | Smart View mostra três erros em "Fim da configuração" (Mac) | O assistente desiste antes de o servidor subir | Rode `ferramentas/liga-smartview.sh` |
 | A primeira subida parece parada | A importação do dicionário demora | Acompanhe o `console.log` ([Subir](#subir)) |
+| Login e REST falham com `NO_DB_CONNECTION`; o log do DBAccess mostra `password authentication failed for user "postgres"` | `dbaccess.ini` com a senha cifrada estragada (o `start.ps1` antigo, no PowerShell 7, regravava o arquivo como UTF-8) | Atualize o repositório, rode o `start` de novo (com as mesmas opções) e depois `docker compose restart dbaccess-postgres appserver` |
 
 ---
 
