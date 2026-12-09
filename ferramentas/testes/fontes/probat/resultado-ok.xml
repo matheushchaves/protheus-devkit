@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<testsuites name="tlppCore_tests" tests="1" ok="1" failures="0" skipped="0" >
+  <testsuite name="test_dksoma_fn.tlpp" tests="1" skipped="0" failures="0" ok="1" >
+    <testcase id="1" name="Function:U_TDKSOMA() (1)" file="TEST_DKSOMA_FN.TLPP" line="6" description="" >
+      <system-out>Folder: --unknown-- | Assert: EQUALS | Result: {N}-[2] | Expected: {N}-[2] | Description: U_DKSOMA(1, 1)</system-out>
+    </testcase>
+  </testsuite>
+</testsuites>

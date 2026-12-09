@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<testsuites name="tlppCore_tests" tests="5" ok="1" failures="4" skipped="0" >
+  <testsuite name="all" tests="5" skipped="0" failures="4" ok="1" >
+    <testcase id="1" classname="TEST.DEVKIT.TEST_DKSOMA" name="Method:FALHAPROPOSITAL() (1)" file="TEST_DKSOMA.TLPP" line="28" description="falha de proposito para ver o relatorio" >
+      <failure type="Warning" message="different val: '4' != '5'">
+        <system-out>Folder: TEST/DEVKIT/ | Assert: EQUALS | Result: {N}-[4] | Expected: {N}-[5]</system-out>
+      </failure>
+    </testcase>
+    <testcase id="2" classname="TEST.DEVKIT.TEST_DKSOMA" name="Method:SOMAPOSITIVOS() (2)" file="TEST_DKSOMA.TLPP" line="24" description="soma dois numeros positivos" >
+      <system-out>Folder: TEST/DEVKIT/ | Assert: EQUALS | Result: {N}-[5] | Expected: {N}-[5]</system-out>
+    </testcase>
+    <testcase id="3" classname="TEST.DEVKIT.TEST_DKERRO" name="Method:FUNCAOINEXISTENTE() (3)" file="PROBAT_ENGINE.TLPP" line="1770" description="chama funcao que nao existe" >
+      <failure type="Warning" message="
+THREAD ERROR ([10857], _, bb107f686ff6)   09/12/2026 18:42:52
+InterFunctionCall: cannot find function U_NAOEXISTE in AppMap on TEST.DEVKIT.TEST_DKERRO:FUNCAOINEXISTENTE(TEST_DKERRO.TLPP) 09/12/2026 15:41:53 line : 24
+
+[TOTVS build: 7.00.240223P-20251003]
+Called from TLPP.PROBAT.EXECFUNC(PROBAT_ENGINE.TLPP) 03/10/2025 17:01:02 line : 1195
+">
+        <system-out>Folder: TEST/DEVKIT/ | Assert: ERROR | Result:  | Expected:  | Description: Error log -</system-out>
+      </failure>
+    </testcase>
+    <testcase id="4" classname="TEST.DEVKIT.TEST_DKERRO" name="Method:OUTROERRO() (4)" file="PROBAT_ENGINE.TLPP" line="1770" description="" >
+      <failure type="Warning" message="
+THREAD ERROR ([10857], _, bb107f686ff6)   09/12/2026 18:42:53
+variable does not exist X
+">
+        <system-out>Folder: TEST/DEVKIT/ | Assert: ERROR | Result:  | Expected:  | Description: Error log -</system-out>
+      </failure>
+    </testcase>
+    <testcase id="5" classname="TEST.DEVKIT.TEST_TEXTO" name="Method:ACENTO() (5)" file="TEST_TEXTO.TLPP" line="12" description="validação de ação" >
+      <failure type="Warning" message="different val: 'nao' != 'não'">
+        <system-out>Folder: TEST/DEVKIT/ | Assert: EQUALS | Result: {C}-[nao] | Expected: {C}-[não]</system-out>
+      </failure>
+    </testcase>
+  </testsuite>
+</testsuites>

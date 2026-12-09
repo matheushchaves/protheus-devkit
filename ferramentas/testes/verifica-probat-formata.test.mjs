@@ -1,0 +1,54 @@
+// Testes do formatador do resultado do PROBAT (ferramentas/lib/testa-probat-formata.mjs).
+// Não precisam do Docker. Uso: node --test ferramentas/testes/verifica-probat-formata.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { decodificar, formatar } from '../lib/testa-probat-formata.mjs';
+
+const AQUI = dirname(fileURLToPath(import.meta.url));
+const FORMATADOR = join(AQUI, '..', 'lib', 'testa-probat-formata.mjs');
+const ler = (nome) => decodificar(readFileSync(join(AQUI, 'fontes', 'probat', nome)));
+
+test('todos ok: linha ok e código 0', () => {
+  const r = formatar(ler('resultado-ok.xml'));
+  assert.ok(r.linhas.includes('ok    TEST_DKSOMA_FN.TLPP(6) U_TDKSOMA'));
+  assert.equal(r.linhas.at(-1), 'Resultado: 1 teste(s), 1 ok, 0 falha(s), 0 pulado(s)');
+  assert.equal(r.codigo, 0);
+});
+
+test('falha de assert mostra obtido e esperado', () => {
+  const r = formatar(ler('resultado-falhas.xml'));
+  assert.ok(r.linhas.includes('FALHA TEST_DKSOMA.TLPP(28) TEST_DKSOMA:FALHAPROPOSITAL - obtido 4, esperado 5 (falha de proposito para ver o relatorio)'));
+  assert.ok(r.linhas.includes('ok    TEST_DKSOMA.TLPP(24) TEST_DKSOMA:SOMAPOSITIVOS'));
+  assert.equal(r.codigo, 1);
+});
+
+test('erro de execução mostra o fonte e a linha do teste', () => {
+  assert.ok(formatar(ler('resultado-falhas.xml')).linhas.includes(
+    'ERRO  TEST_DKERRO.TLPP(24) TEST_DKERRO:FUNCAOINEXISTENTE - InterFunctionCall: cannot find function U_NAOEXISTE in AppMap'));
+});
+
+test('erro sem linha na mensagem usa o caso do XML', () => {
+  assert.ok(formatar(ler('resultado-falhas.xml')).linhas.includes(
+    'ERRO  PROBAT_ENGINE.TLPP(1770) TEST_DKERRO:OUTROERRO - variable does not exist X'));
+});
+
+test('acentos em CP1252 saem certos', () => {
+  assert.ok(formatar(ler('resultado-falhas.xml')).linhas.includes(
+    'FALHA TEST_TEXTO.TLPP(12) TEST_TEXTO:ACENTO - obtido nao, esperado não (validação de ação)'));
+});
+
+test('zero testes: aviso e código 1', () => {
+  const r = formatar(ler('resultado-vazio.xml'));
+  assert.ok(r.linhas.some((l) => l.startsWith('Nenhum teste encontrado.')));
+  assert.equal(r.codigo, 1);
+});
+
+test('CLI com arquivo inexistente: ERRO e código 1', () => {
+  const p = spawnSync(process.execPath, [FORMATADOR, '/nao/existe.xml'], { encoding: 'utf8' });
+  assert.equal(p.status, 1);
+  assert.match(p.stderr, /^ERRO: Resultado do PROBAT não encontrado/);
+});
