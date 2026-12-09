@@ -69,8 +69,16 @@ function Invoke-TestaProbat([string]$Tmp) {
         [IO.File]::ReadAllLines((Join-Path $PSScriptRoot 'lib/probat.ini'))
     [IO.File]::WriteAllText($iniLocal, (($conteudo -join "`n") + "`n"), $utf8)
 
-    # Uma execução por vez: mkdir é atômico.
-    Invoke-Compose @('exec', '-T', 'appserver', 'sh', '-c', "mkdir -p $pastaContainer && mkdir $trava") *> $null
+    Invoke-Compose @('exec', '-T', 'appserver', 'mkdir', '-p', $pastaContainer) *> $null
+    $criouPasta = ($LASTEXITCODE -eq 0)
+    Invoke-Compose @('cp', (Join-Path $PSScriptRoot 'lib/probat-roda.sh'), "appserver:$pastaContainer/probat-roda.sh") *> $null
+    if (-not $criouPasta -or $LASTEXITCODE -ne 0) {
+        Write-Erro 'Não foi possível copiar o script do PROBAT para o container do appserver.'
+        return 1
+    }
+
+    # Uma execução por vez (trava com o PID do processo que roda os testes).
+    Invoke-Compose @('exec', '-T', 'appserver', 'sh', "$pastaContainer/probat-roda.sh", 'trava') | Out-Null
     if ($LASTEXITCODE -ne 0) {
         Write-Erro "Já há um testa-probat rodando. Se não houver, libere com: docker compose exec appserver rm -rf $trava"
         return 1
@@ -79,10 +87,8 @@ function Invoke-TestaProbat([string]$Tmp) {
 
     # O -ini= do appserver só aceita um nome de arquivo na pasta dele.
     Invoke-Compose @('cp', $iniLocal, "appserver:/opt/totvs/appserver/$iniNome") *> $null
-    $copiouIni = ($LASTEXITCODE -eq 0)
-    Invoke-Compose @('cp', (Join-Path $PSScriptRoot 'lib/probat-roda.sh'), "appserver:$pastaContainer/probat-roda.sh") *> $null
-    if (-not $copiouIni -or $LASTEXITCODE -ne 0) {
-        Write-Erro 'Não foi possível copiar os arquivos do PROBAT para o container do appserver.'
+    if ($LASTEXITCODE -ne 0) {
+        Write-Erro 'Não foi possível copiar o INI do PROBAT para o container do appserver.'
         return 1
     }
 
@@ -91,7 +97,7 @@ function Invoke-TestaProbat([string]$Tmp) {
     $argsRun = @()
     if ($fontes.Count -gt 0) { $argsRun = @('type:source') + $fontes }
     Write-Output 'Rodando os testes PROBAT (cerca de 30 s)...'
-    $saidaRun = Invoke-Compose (@('exec', '-T', 'appserver', 'sh', "$pastaContainer/probat-roda.sh",
+    $saidaRun = Invoke-Compose (@('exec', '-T', 'appserver', 'sh', "$pastaContainer/probat-roda.sh", 'roda',
             $rootpath, $AppserverAmbiente, $xmlNome, $iniNome, "$limiteSegundos") + $argsRun) 2>&1 |
         ForEach-Object { "$_" }
     $codigoRun = $LASTEXITCODE
@@ -124,7 +130,8 @@ try {
 } finally {
     Remove-Item -Recurse -Force -LiteralPath $tmp -ErrorAction SilentlyContinue
     if ($script:travaMinha) {
-        Invoke-Compose @('exec', '-T', 'appserver', 'rm', '-rf', $trava, "$pastaContainer/probat-roda.sh", "/opt/totvs/appserver/$iniNome") *> $null
+        # Também para o appserver dos testes, se ainda estiver rodando (Ctrl+C).
+        Invoke-Compose @('exec', '-T', 'appserver', 'sh', "$pastaContainer/probat-roda.sh", 'libera', $iniNome) *> $null
     }
 }
 exit $codigo

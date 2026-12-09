@@ -46,7 +46,7 @@ Use os scripts de `ferramentas/`. No Windows, use as versões `.ps1` com as mesm
 4. **Teste** (testes unitários PROBAT): `ferramentas/testa-probat.sh <teste.tlpp> [...]` (sem argumento, roda todos os testes do RPO)
    - Compile o código e os testes antes. Cada execução leva cerca de 30 s.
    - Cada linha: `ok`, `FALHA fonte(linha) teste - obtido X, esperado Y` ou `ERRO fonte(linha) teste - mensagem` (erro de execução, com o fonte e a linha em que aconteceu). O script sai com código 1 se algum teste falhar ou se nenhum for encontrado.
-   - Escreva os testes como em `exemplos/probat/`: em TLPP (o código testado pode ser ADVPL); classe com `@TestFixture` e `@Test` (ou `User Function`, nunca `Function`); `#include "tlpp-core.th"` e depois `#include "tlpp-probat.th"`; `using namespace tlpp.probat`; arquivo `test_<nome>.tlpp` numa pasta `test/`.
+   - Escreva os testes como em `exemplos/probat/`: em TLPP (o código testado pode ser ADVPL); classe com `@TestFixture` e `@Test` (ou `User Function`, nunca `Function`); `#include "tlpp-core.th"`, `#include "totvs.ch"` e `#include "tlpp-probat.th"`, nessa ordem; `using namespace tlpp.probat`; arquivo `test_<nome>.tlpp` numa pasta `test/`.
    - A descrição do `@Test` vai sem acentos e com poucos números: o PROBAT valida e acusa `invalid character found` ou `exceeded tolerance for numeric in description string`.
 5. **Diagnostique** erros de execução: `ferramentas/logs.sh --erros` (ou `--linhas N`).
 6. **Consulte o banco e o dicionário** (somente leitura): `ferramentas/sql.sh "<SELECT ...>"`

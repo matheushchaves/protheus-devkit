@@ -53,7 +53,8 @@ TRAVA_MINHA=0
 limpar() {
     rm -rf "$TMP"
     if [[ $TRAVA_MINHA -eq 1 ]]; then
-        "${COMPOSE[@]}" exec -T appserver rm -rf "$TRAVA" "$PASTA_CONTAINER/probat-roda.sh" "/opt/totvs/appserver/$INI_NOME" >/dev/null 2>&1 || true
+        # Também para o appserver dos testes, se ainda estiver rodando (Ctrl+C).
+        "${COMPOSE[@]}" exec -T appserver sh "$PASTA_CONTAINER/probat-roda.sh" libera "$INI_NOME" >/dev/null 2>&1 || true
     fi
 }
 trap limpar EXIT
@@ -66,19 +67,22 @@ trap 'exit 130' INT TERM
     cat "$RAIZ/ferramentas/lib/probat.ini"
 } > "$TMP/$INI_NOME"
 
-# Uma execução por vez: mkdir é atômico.
-if ! "${COMPOSE[@]}" exec -T appserver sh -c "mkdir -p $PASTA_CONTAINER && mkdir $TRAVA" >/dev/null 2>&1; then
+if ! "${COMPOSE[@]}" exec -T appserver mkdir -p "$PASTA_CONTAINER" >/dev/null 2>&1 \
+    || ! "${COMPOSE[@]}" cp "$RAIZ/ferramentas/lib/probat-roda.sh" "appserver:$PASTA_CONTAINER/probat-roda.sh" >/dev/null 2>&1; then
+    erro "Não foi possível copiar o script do PROBAT para o container do appserver."
+    exit 1
+fi
+
+# Uma execução por vez (trava com o PID do processo que roda os testes).
+if ! "${COMPOSE[@]}" exec -T appserver sh "$PASTA_CONTAINER/probat-roda.sh" trava >/dev/null; then
     erro "Já há um testa-probat rodando. Se não houver, libere com: docker compose exec appserver rm -rf $TRAVA"
     exit 1
 fi
 TRAVA_MINHA=1
 
 # O -ini= do appserver só aceita um nome de arquivo na pasta dele.
-if ! "${COMPOSE[@]}" cp "$TMP/$INI_NOME" "appserver:/opt/totvs/appserver/$INI_NOME" >/dev/null 2>&1 \
-    || ! "${COMPOSE[@]}" cp "$RAIZ/ferramentas/lib/probat-roda.sh" "appserver:$PASTA_CONTAINER/probat-roda.sh" >/dev/null 2>&1; then
-    erro "Não foi possível copiar os arquivos do PROBAT para o container do appserver."
-    exit 1
-fi
+"${COMPOSE[@]}" cp "$TMP/$INI_NOME" "appserver:/opt/totvs/appserver/$INI_NOME" >/dev/null 2>&1 \
+    || { erro "Não foi possível copiar o INI do PROBAT para o container do appserver."; exit 1; }
 
 rm -rf "$SAIDA"
 mkdir -p "$SAIDA"
@@ -86,7 +90,7 @@ ARGS_RUN=()
 (( ${#FONTES[@]} > 0 )) && ARGS_RUN=(type:source "${FONTES[@]}")
 echo "Rodando os testes PROBAT (cerca de 30 s)..."
 set +e
-"${COMPOSE[@]}" exec -T appserver sh "$PASTA_CONTAINER/probat-roda.sh" \
+"${COMPOSE[@]}" exec -T appserver sh "$PASTA_CONTAINER/probat-roda.sh" roda \
     "$ROOTPATH" "$APPSERVER_AMBIENTE" "$XML_NOME" "$INI_NOME" "$LIMITE_SEGUNDOS" ${ARGS_RUN[@]+"${ARGS_RUN[@]}"} \
     > "$SAIDA/saida.txt" 2>&1
 CODIGO_RUN=$?

@@ -91,9 +91,16 @@ export function formatar(xml) {
   const total = atributos(cabecalho[1]);
   const numero = (chave) => Number.parseInt(total[chave] ?? '0', 10) || 0;
   const linhas = [...xml.matchAll(CASO)].map((m) => formatarCaso(m[1], m[2]));
+  const falhou = numero('failures') > 0 || linhas.some((l) => /^(FALHA|ERRO) /.test(l));
+  // Com vários fontes, cada um tem o seu <testsuite>: um fonte sem testes não pode sumir no total.
+  const semTestes = numero('tests') === 0 ? [] : [...xml.matchAll(new RegExp(`<testsuite\\b${ATRIBUTOS}>`, 'g'))]
+    .map((m) => atributos(m[1]))
+    .filter((s) => /\.tlpp$/i.test(s.name ?? '') && (Number.parseInt(s.tests ?? '0', 10) || 0) === 0)
+    .map((s) => `Nenhum teste encontrado em ${s.name}. Compile o teste com ferramentas/compila.sh e confira o nome do fonte.`);
+  linhas.push(...semTestes);
   if (numero('tests') === 0) linhas.push(NENHUM_TESTE);
   linhas.push(`Resultado: ${numero('tests')} teste(s), ${numero('ok')} ok, ${numero('failures')} falha(s), ${numero('skipped')} pulado(s)`);
-  return { linhas, codigo: numero('failures') > 0 || numero('tests') === 0 ? 1 : 0 };
+  return { linhas, codigo: falhou || semTestes.length > 0 || numero('tests') === 0 ? 1 : 0 };
 }
 
 function principal(argv) {

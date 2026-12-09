@@ -269,6 +269,8 @@ caso_probat() {
     checa "ERRO mostra o fonte e a linha do teste" grep -qE '^ERRO  TEST_DEVKIT_FALHA\.TLPP\([0-9]+\) .*U_DKNAOEXISTE' <<< "$saida"
     saida="$(ferramenta testa-probat TEST_DEVKIT_OK.TLPP "$dir/test_devkit_falha.tlpp" 2>&1)"
     checa "vários fontes numa chamada (e nome em maiúsculas)" bash -c 'grep -q "TEST_DEVKIT_OK.TLPP" <<< "$1" && grep -q "TEST_DEVKIT_FALHA.TLPP" <<< "$1"' _ "$saida"
+    saida="$(ferramenta testa-probat TEST_DEVKIT_OK.TLPP test_nao_compilado.tlpp 2>&1)"; codigo=$?
+    checa "vários fontes com um não compilado: código 1 e aviso do fonte" bash -c '[[ $1 -eq 1 ]] && grep -q "Nenhum teste encontrado em test_nao_compilado.tlpp" <<< "$2"' _ $codigo "$saida"
 
     no_appserver sh -c 'printf "<testsuites tests=\"9\" ok=\"9\" failures=\"0\" skipped=\"0\"></testsuites>" > /opt/totvs/protheus/protheus_data/system/devkit_probat.xml'
     saida="$(ferramenta testa-probat test_nao_compilado.tlpp 2>&1)"; codigo=$?
@@ -279,6 +281,18 @@ caso_probat() {
     saida="$(ferramenta testa-probat 2>&1)"; codigo=$?
     checa "trava ocupada: código 1 e como liberar" bash -c '[[ $1 -eq 1 ]] && grep -q "rm -rf /tmp/devkit-probat/trava" <<< "$2"' _ $codigo "$saida"
     no_appserver rm -rf /tmp/devkit-probat/trava
+    no_appserver sh -c 'mkdir -p /tmp/devkit-probat/trava && echo 999999 > /tmp/devkit-probat/trava/pid'
+    saida="$(ferramenta testa-probat TEST_DEVKIT_OK.TLPP 2>&1)"; codigo=$?
+    checa "trava esquecida (PID morto) é retomada" bash -c '[[ $1 -eq 0 ]] && grep -q "trava esquecida" <<< "$2"' _ $codigo "$saida"
+    local pid_host i
+    ferramenta testa-probat TEST_DEVKIT_OK.TLPP >/dev/null 2>&1 &
+    pid_host=$!
+    for i in $(seq 1 60); do no_appserver pgrep -f 'appsrvlinu[x].*appserver_probat' >/dev/null 2>&1 && break; sleep 1; done
+    kill -INT "$pid_host" 2>/dev/null; wait "$pid_host" 2>/dev/null
+    for i in $(seq 1 45); do no_appserver pgrep -f 'appsrvlinu[x].*appserver_probat' >/dev/null 2>&1 || break; sleep 1; done
+    no_appserver sh -c '! pgrep -f "appsrvlinu[x].*appserver_probat" >/dev/null && test ! -e /tmp/devkit-probat/trava'
+    checa "interrompido (Ctrl+C): o PROBAT para no container e a trava sai" test $? -eq 0
+    no_appserver sh -c 'pkill -f "appsrvlinu[x].*appserver_probat"; rm -rf /tmp/devkit-probat/trava' >/dev/null 2>&1
 
     (source "$RAIZ/ferramentas/lib/comum.sh" && carregar_credenciais && remover_do_rpo test_devkit_falha.tlpp test_devkit_ok.tlpp) >/dev/null 2>&1
     checa "testes de verificação saem do RPO" test $? -eq 0

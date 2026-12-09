@@ -38,6 +38,7 @@ Resultado: 11 teste(s), 9 ok, 2 falha(s), 0 pulado(s)
 
 ```tlpp
 #include "tlpp-core.th"
+#include "totvs.ch"
 #include "tlpp-probat.th"
 
 namespace test.devkit.probat     // espelha a pasta do teste

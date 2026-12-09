@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<testsuites name="tlppCore_tests" tests="1" ok="1" failures="0" skipped="0" >
+  <testsuite name="test_pedido.tlpp" tests="1" skipped="0" failures="0" ok="1" >
+    <testcase id="1" classname="TEST.DEVKIT.PROBAT.TEST_PEDIDO" name="Class:TEST.DEVKIT.PROBAT.TEST_PEDIDO (1)" file="PROBAT_ENGINE.TLPP" line="1770" description="" >
+      <failure type="Warning" message="
+THREAD ERROR ([370], _, bb107f686ff6)   09/12/2026 19:33:00
+invalid class PEDIDO on TEST.DEVKIT.PROBAT.TEST_PEDIDO:CRIAPEDIDO(TEST_PEDIDO.TLPP) 09/12/2026 16:31:59 line : 62
+">
+        <system-out>Folder: TEST/DEVKIT/PROBAT/ | Assert: ERROR | Result:  | Expected:  | Description: Error log -</system-out>
+      </failure>
+    </testcase>
+  </testsuite>
+</testsuites>

@@ -67,6 +67,18 @@ test('zero testes: aviso e código 1', () => {
   assert.equal(r.codigo, 1);
 });
 
+test('vários fontes com um sem testes: aviso do fonte e código 1', () => {
+  const r = formatar(ler('resultado-parcial.xml'));
+  assert.ok(r.linhas.includes('Nenhum teste encontrado em test_nao_compilado.tlpp. Compile o teste com ferramentas/compila.sh e confira o nome do fonte.'));
+  assert.equal(r.codigo, 1);
+});
+
+test('linha ERRO dá código 1 mesmo com failures=0 no cabeçalho', () => {
+  const r = formatar(ler('resultado-erro-sem-contagem.xml'));
+  assert.ok(r.linhas.some((l) => l.startsWith('ERRO  TEST_PEDIDO.TLPP(62)')));
+  assert.equal(r.codigo, 1);
+});
+
 test('CLI com arquivo inexistente: ERRO e código 1', () => {
   const p = spawnSync(process.execPath, [FORMATADOR, '/nao/existe.xml'], { encoding: 'utf8' });
   assert.equal(p.status, 1);
