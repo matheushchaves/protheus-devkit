@@ -36,6 +36,26 @@ test('erro sem linha na mensagem usa o caso do XML', () => {
     'ERRO  PROBAT_ENGINE.TLPP(1770) TEST_DKERRO:OUTROERRO - variable does not exist X'));
 });
 
+test('erro no @Setup (caso da classe) mostra o fonte e a linha', () => {
+  assert.ok(formatar(ler('resultado-falhas.xml')).linhas.includes(
+    'ERRO  TEST_PEDIDO.TLPP(62) TEST_PEDIDO - invalid class PEDIDO'));
+});
+
+test('erro dentro do código testado aponta o fonte testado', () => {
+  assert.ok(formatar(ler('resultado-falhas.xml')).linhas.includes(
+    'ERRO  DKDESC.PRW(12) TEST_DKDESC:DESCONTOSIMPLES - variable does not exist NVALOR'));
+});
+
+test('caractere inválido ganha a dica de usar ASCII na descrição', () => {
+  assert.ok(formatar(ler('resultado-falhas.xml')).linhas.includes(
+    'ERRO  PROBAT_ENGINE.TLPP(1219) TEST_DKDESC:SEMDESCONTO - invalid character found (use só ASCII na descrição do @Test)'));
+});
+
+test('números demais na descrição ganham dica', () => {
+  assert.ok(formatar(ler('resultado-falhas.xml')).linhas.includes(
+    'ERRO  PROBAT_ENGINE.TLPP(1219) TEST_DKDESC:DESCONTOSIMPLES - exceeded tolerance for numeric in description string (use menos números na descrição do @Test)'));
+});
+
 test('acentos em CP1252 saem certos', () => {
   assert.ok(formatar(ler('resultado-falhas.xml')).linhas.includes(
     'FALHA TEST_TEXTO.TLPP(12) TEST_TEXTO:ACENTO - obtido nao, esperado não (validação de ação)'));

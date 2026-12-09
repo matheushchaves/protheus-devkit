@@ -1,0 +1,94 @@
+#include "tlpp-core.th"
+
+namespace custom.devkit.probat
+
+/*/{Protheus.doc} Pedido
+Pedido simples em memória: itens com quantidade e preço, total e desconto.
+
+Exemplo do protheus-devkit (exemplos/probat): classe TLPP testada por
+exemplos/probat/test/test_pedido.tlpp. Não usa banco de dados.
+
+@type class
+@author protheus-devkit
+@since 09/12/2026
+/*/
+class Pedido
+    private data aItens as array
+
+    public method new() constructor
+    public method adicionaItem(nQtd as numeric, nPreco as numeric) as logical
+    public method quantidadeItens() as numeric
+    public method total() as numeric
+    public method totalComDesconto(nPerc as numeric) as numeric
+endclass
+
+/*/{Protheus.doc} new
+Construtor: pedido sem itens.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return object, a própria instância
+/*/
+method new() class Pedido
+    ::aItens := {}
+return self
+
+/*/{Protheus.doc} adicionaItem
+Adiciona um item. Recusa quantidade menor ou igual a zero e preço negativo.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@param nQtd, numeric, quantidade
+@param nPreco, numeric, preço unitário
+@return logical, .T. se o item entrou no pedido
+/*/
+method adicionaItem(nQtd as numeric, nPreco as numeric) as logical class Pedido
+    local lAceito := .F. as logical
+
+    if nQtd > 0 .and. nPreco >= 0
+        aAdd(::aItens, {nQtd, nPreco})
+        lAceito := .T.
+    endif
+return lAceito
+
+/*/{Protheus.doc} quantidadeItens
+Quantidade de itens (linhas) do pedido.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return numeric, número de itens
+/*/
+method quantidadeItens() as numeric class Pedido
+return Len(::aItens)
+
+/*/{Protheus.doc} total
+Soma de quantidade x preço de todos os itens, com duas casas decimais.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return numeric, total do pedido
+/*/
+method total() as numeric class Pedido
+    local nTotal := 0 as numeric
+    local nItem  := 0 as numeric
+
+    for nItem := 1 to Len(::aItens)
+        nTotal += ::aItens[nItem][1] * ::aItens[nItem][2]
+    next
+return Round(nTotal, 2)
+
+/*/{Protheus.doc} totalComDesconto
+Total com desconto percentual. Usa a função ADVPL U_DKDESC.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@param nPerc, numeric, percentual de desconto, de 0 a 100
+@return numeric, total com desconto
+/*/
+method totalComDesconto(nPerc as numeric) as numeric class Pedido
+return U_DKDESC(::total(), nPerc)

@@ -190,6 +190,11 @@ caso_analisa() {
     checa "nomes repetidos recusados (código 2)" test $? -eq 2
     ferramenta analisa "$dir/nada.prw" >/dev/null 2>&1
     checa "arquivo inexistente recusado (código 2)" test $? -eq 2
+
+    # A imagem do analisador não traz o tlpp-probat.th: o analisa leva os .th do devkit.
+    cp "$AQUI/fontes/probat/test_devkit_ok.tlpp" "$dir/"
+    ferramenta analisa "$dir/test_devkit_ok.tlpp" >/dev/null 2>&1
+    checa "teste PROBAT (tlpp-probat.th) sem ERROR" test $? -eq 0
     rm -rf "$dir"
 }
 
@@ -248,6 +253,13 @@ caso_probat() {
     no_appserver() { (source "$RAIZ/ferramentas/lib/comum.sh" && definir_compose && "${COMPOSE[@]}" exec -T appserver "$@"); }
     dir="$(mktemp -d "${TMPDIR:-/tmp}/devkit teste.XXXX")"
     cp "$AQUI/fontes/probat/"*.tlpp "$dir/"
+
+    ferramenta analisa "$RAIZ/exemplos/probat" >/dev/null 2>&1
+    checa "exemplo PROBAT sem ERROR no analisador" test $? -eq 0
+    ferramenta compila --sem-reinicio "$RAIZ"/exemplos/probat/src/* "$RAIZ"/exemplos/probat/test/* >/dev/null 2>&1
+    checa "exemplo PROBAT compila" test $? -eq 0
+    saida="$(ferramenta testa-probat test_dkdesc.tlpp test_pedido.tlpp 2>&1)"; codigo=$?
+    checa "testes do exemplo passam (código 0)" bash -c '[[ $1 -eq 0 ]] && grep -q " 0 falha(s)" <<< "$2"' _ $codigo "$saida"
 
     ferramenta compila --sem-reinicio "$dir/test_devkit_falha.tlpp" "$dir/test_devkit_ok.tlpp" >/dev/null 2>&1
     checa "testes de verificação compilam" test $? -eq 0

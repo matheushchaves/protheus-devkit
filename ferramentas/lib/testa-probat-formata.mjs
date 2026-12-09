@@ -15,7 +15,13 @@ const ENTIDADES = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
 // Atributos podem ter ">" e quebras de linha dentro das aspas.
 const ATRIBUTOS = '((?:[^>"]|"[^"]*")*?)';
 const CASO = new RegExp(`<testcase\\b${ATRIBUTOS}(?:\\/>|>([\\s\\S]*?)<\\/testcase>)`, 'g');
-const ERRO_COM_LINHA = /^(.*?) on [\w.]+:\w+\(([^)]+)\)\s+\S+\s+\S+\s+line\s*:\s*(\d+)/;
+// Linha do erro do ADVPL/TLPP: "<mensagem> on <função ou classe:método>(<fonte>) <data> <hora> line : <n>".
+const ERRO_COM_LINHA = /^(.*?)\s+on \S+?\(([^)]+)\)\s+\S+\s+\S+\s+line\s*:\s*(\d+)/;
+// O PROBAT valida a descrição do @Test: sem acentos e com poucos números.
+const DICAS = {
+  'invalid character found': 'use só ASCII na descrição do @Test',
+  'exceeded tolerance for numeric in description string': 'use menos números na descrição do @Test',
+};
 const OBTIDO_ESPERADO = /Result:\s*\{[^}]*\}-\[([\s\S]*?)\]\s*\|\s*Expected:\s*\{[^}]*\}-\[([\s\S]*?)\]/;
 
 /** Converte os bytes do XML (CP1252) em texto. */
@@ -38,8 +44,11 @@ function atributos(texto) {
 }
 
 function nomeDoCaso(caso) {
+  const classe = caso.classname?.split('.').pop();
+  // Erro no construtor ou no @Setup: o caso é da classe inteira.
+  if (classe && (caso.name ?? '').startsWith('Class:')) return classe;
   const metodo = (caso.name ?? '').match(/^(?:Method|Function):\s*([^(\s]+)/)?.[1] ?? (caso.name ?? '').trim();
-  return caso.classname ? `${caso.classname.split('.').pop()}:${metodo}` : metodo;
+  return classe ? `${classe}:${metodo}` : metodo;
 }
 
 function linhaDeFalha(prefixo, caso, nome, falha, saida) {
@@ -53,10 +62,11 @@ function linhaDeErro(caso, nome, mensagem) {
   const linhas = mensagem.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   for (const linha of linhas) {
     const m = linha.match(ERRO_COM_LINHA);
-    if (m) return `ERRO  ${m[2]}(${m[3]}) ${nome} - ${m[1]}`;
+    if (m) return `ERRO  ${m[2]}(${m[3]}) ${nome} - ${m[1].trim()}`;
   }
   const primeira = linhas.find((l) => !l.startsWith('THREAD ERROR')) ?? '';
-  return `ERRO  ${caso.file}(${caso.line}) ${nome} - ${primeira}`;
+  const dica = DICAS[primeira] ? ` (${DICAS[primeira]})` : '';
+  return `ERRO  ${caso.file}(${caso.line}) ${nome} - ${primeira}${dica}`;
 }
 
 function formatarCaso(cabecalho, corpo = '') {

@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<testsuites name="tlppCore_tests" tests="5" ok="1" failures="4" skipped="0" >
-  <testsuite name="all" tests="5" skipped="0" failures="4" ok="1" >
+<testsuites name="tlppCore_tests" tests="9" ok="1" failures="8" skipped="0" >
+  <testsuite name="all" tests="9" skipped="0" failures="8" ok="1" >
     <testcase id="1" classname="TEST.DEVKIT.TEST_DKSOMA" name="Method:FALHAPROPOSITAL() (1)" file="TEST_DKSOMA.TLPP" line="28" description="falha de proposito para ver o relatorio" >
       <failure type="Warning" message="different val: '4' != '5'">
         <system-out>Folder: TEST/DEVKIT/ | Assert: EQUALS | Result: {N}-[4] | Expected: {N}-[5]</system-out>
@@ -31,6 +31,38 @@ variable does not exist X
     <testcase id="5" classname="TEST.DEVKIT.TEST_TEXTO" name="Method:ACENTO() (5)" file="TEST_TEXTO.TLPP" line="12" description="validação de ação" >
       <failure type="Warning" message="different val: 'nao' != 'não'">
         <system-out>Folder: TEST/DEVKIT/ | Assert: EQUALS | Result: {C}-[nao] | Expected: {C}-[não]</system-out>
+      </failure>
+    </testcase>
+    <testcase id="6" classname="TEST.DEVKIT.PROBAT.TEST_PEDIDO" name="Class:TEST.DEVKIT.PROBAT.TEST_PEDIDO (6)" file="PROBAT_ENGINE.TLPP" line="1770" description="" >
+      <failure type="Warning" message="
+THREAD ERROR ([370], _, bb107f686ff6)   09/12/2026 19:33:00
+invalid class PEDIDO on TEST.DEVKIT.PROBAT.TEST_PEDIDO:CRIAPEDIDO(TEST_PEDIDO.TLPP) 09/12/2026 16:31:59 line : 62
+
+[TOTVS build: 7.00.240223P-20251003]
+Called from TLPP.PROBAT.EXECFUNC(PROBAT_ENGINE.TLPP) 03/10/2025 17:01:02 line : 1119
+">
+        <system-out>Folder: TEST/DEVKIT/PROBAT/ | Assert: ERROR | Result:  | Expected:  | Description: Error log -</system-out>
+      </failure>
+    </testcase>
+    <testcase id="7" classname="TEST.DEVKIT.PROBAT.TEST_DKDESC" name="Method:DESCONTOSIMPLES() (7)" file="PROBAT_ENGINE.TLPP" line="1770" description="desconto simples" >
+      <failure type="Warning" message="
+THREAD ERROR ([371], _, bb107f686ff6)   09/12/2026 19:33:01
+variable does not exist NVALOR  on U_DKDESC(DKDESC.PRW) 09/12/2026 16:31:59 line : 12
+
+[TOTVS build: 7.00.240223P-20251003]
+Called from TEST.DEVKIT.PROBAT.TEST_DKDESC:DESCONTOSIMPLES(TEST_DKDESC.TLPP) 09/12/2026 16:31:59 line : 61
+">
+        <system-out>Folder: TEST/DEVKIT/PROBAT/ | Assert: ERROR | Result:  | Expected:  | Description: Error log -</system-out>
+      </failure>
+    </testcase>
+    <testcase id="8" classname="TEST.DEVKIT.PROBAT.TEST_DKDESC" name="Method:SEMDESCONTO() (8)" file="PROBAT_ENGINE.TLPP" line="1219" description="desconto dá zero" >
+      <failure type="Warning" message="invalid character found">
+        <system-out>Folder: TEST/DEVKIT/PROBAT/ | Assert: ERROR | Result:  | Expected:  | Description: error -</system-out>
+      </failure>
+    </testcase>
+    <testcase id="9" classname="TEST.DEVKIT.PROBAT.TEST_DKDESC" name="Method:DESCONTOSIMPLES() (9)" file="PROBAT_ENGINE.TLPP" line="1219" description="10% de desconto sobre 200 da 180" >
+      <failure type="Warning" message="exceeded tolerance for numeric in description string">
+        <system-out>Folder: TEST/DEVKIT/PROBAT/ | Assert: ERROR | Result:  | Expected:  | Description: error -</system-out>
       </failure>
     </testcase>
   </testsuite>

@@ -1,0 +1,113 @@
+#include "tlpp-core.th"
+#include "tlpp-probat.th"
+
+// O namespace espelha a pasta do teste: o PROBAT usa isso para preencher a pasta (folder) no resultado.
+namespace test.devkit.probat
+
+// Importa os asserts (assertEquals, assertTrue...) sem o prefixo tlpp.probat.
+using namespace tlpp.probat
+
+/*/{Protheus.doc} test_dkdesc
+Testes da função ADVPL U_DKDESC (exemplos/probat/src/dkdesc.prw).
+
+Exemplo do protheus-devkit. Mostra que um teste em TLPP testa código ADVPL:
+o PROBAT exige o teste em TLPP, mas o código testado pode ser .prw.
+Cada método marcado com @Test é um caso de teste. A descrição do @Test é obrigatória.
+
+@type class
+@author protheus-devkit
+@since 09/12/2026
+/*/
+@TestFixture(owner='devkit', target='dkdesc.prw')
+class test_dkdesc
+    public method new() constructor
+
+    // O PROBAT valida a descrição do @Test: sem acentos ("invalid character found")
+    // e com poucos números ("exceeded tolerance for numeric in description string").
+    @Test('desconto percentual simples')
+    public method descontoSimples()
+
+    @Test('desconto zero devolve o valor')
+    public method semDesconto()
+
+    @Test('100% de desconto zera o valor')
+    public method descontoTotal()
+
+    @Test('o resultado tem duas casas decimais')
+    public method arredondamento()
+
+    @Test('percentual acima de 100 gera erro')
+    public method percentualInvalido()
+endclass
+
+/*/{Protheus.doc} new
+Construtor.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return object, a própria instância
+/*/
+method new() class test_dkdesc
+return self
+
+/*/{Protheus.doc} descontoSimples
+assertEquals( valor obtido, valor esperado ): o primeiro parâmetro é o resultado do código.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return logical, sempre .T.
+/*/
+method descontoSimples() class test_dkdesc
+    assertEquals( U_DKDESC(200, 10), 180 )
+return .T.
+
+/*/{Protheus.doc} semDesconto
+Caso de borda: percentual zero.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return logical, sempre .T.
+/*/
+method semDesconto() class test_dkdesc
+    assertEquals( U_DKDESC(200, 0), 200 )
+return .T.
+
+/*/{Protheus.doc} descontoTotal
+Caso de borda: percentual 100.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return logical, sempre .T.
+/*/
+method descontoTotal() class test_dkdesc
+    assertEquals( U_DKDESC(200, 100), 0 )
+return .T.
+
+/*/{Protheus.doc} arredondamento
+10 com 33,333% de desconto dá 6,6667, que arredonda para 6,67.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return logical, sempre .T.
+/*/
+method arredondamento() class test_dkdesc
+    assertEquals( U_DKDESC(10, 33.333), 6.67 )
+return .T.
+
+/*/{Protheus.doc} percentualInvalido
+assertHasErrorLog( instrução, erro esperado ): roda a instrução (em texto) e confere
+se ela gera error log com a mensagem esperada.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return logical, sempre .T.
+/*/
+method percentualInvalido() class test_dkdesc
+    assertHasErrorLog( "U_DKDESC(100, 150)", "Percentual deve estar entre 0 e 100" )
+return .T.

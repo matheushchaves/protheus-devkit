@@ -1,0 +1,114 @@
+#include "tlpp-core.th"
+#include "tlpp-probat.th"
+
+namespace test.devkit.probat
+
+using namespace tlpp.probat
+// Importa a classe testada (exemplos/probat/src/custom.devkit.probat.pedido.tlpp).
+using namespace custom.devkit.probat
+
+/*/{Protheus.doc} test_pedido
+Testes da classe TLPP Pedido.
+
+Exemplo do protheus-devkit. O método marcado com @Setup roda antes de cada @Test:
+cada caso começa com um pedido novo, sem depender da ordem dos testes.
+
+@type class
+@author protheus-devkit
+@since 09/12/2026
+/*/
+@TestFixture(owner='devkit', target='custom.devkit.probat.pedido.tlpp')
+class test_pedido
+    private data oPedido as object
+
+    public method new() constructor
+
+    @Setup()
+    public method criaPedido()
+
+    @Test('pedido vazio tem total zero')
+    public method pedidoVazio()
+
+    @Test('item valido entra no total')
+    public method itemValido()
+
+    @Test('quantidade zero e recusada')
+    public method quantidadeZero()
+
+    @Test('desconto sobre o total do pedido')
+    public method descontoNoTotal()
+endclass
+
+/*/{Protheus.doc} new
+Construtor.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return object, a própria instância
+/*/
+method new() class test_pedido
+return self
+
+/*/{Protheus.doc} criaPedido
+@Setup: cria um pedido novo antes de cada teste.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return logical, sempre .T.
+/*/
+method criaPedido() class test_pedido
+    ::oPedido := Pedido():new()
+return .T.
+
+/*/{Protheus.doc} pedidoVazio
+Estado inicial do pedido.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return logical, sempre .T.
+/*/
+method pedidoVazio() class test_pedido
+    assertEquals( ::oPedido:total(), 0 )
+return .T.
+
+/*/{Protheus.doc} itemValido
+assertTrue confere o retorno lógico; assertEquals confere o efeito no total.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return logical, sempre .T.
+/*/
+method itemValido() class test_pedido
+    assertTrue( ::oPedido:adicionaItem(2, 10.5) )
+    assertEquals( ::oPedido:total(), 21 )
+return .T.
+
+/*/{Protheus.doc} quantidadeZero
+assertFalse confere a recusa; o pedido continua sem itens.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return logical, sempre .T.
+/*/
+method quantidadeZero() class test_pedido
+    assertFalse( ::oPedido:adicionaItem(0, 10) )
+    assertEquals( ::oPedido:quantidadeItens(), 0 )
+return .T.
+
+/*/{Protheus.doc} descontoNoTotal
+A classe TLPP usa a função ADVPL U_DKDESC: 2 x 50 = 100, com 10% de desconto = 90.
+
+@type method
+@author protheus-devkit
+@since 09/12/2026
+@return logical, sempre .T.
+/*/
+method descontoNoTotal() class test_pedido
+    ::oPedido:adicionaItem(2, 50)
+    assertEquals( ::oPedido:totalComDesconto(10), 90 )
+return .T.
