@@ -1,6 +1,6 @@
 # Frente 6: testes unitários com PROBAT — design
 
-Data: 2026-12-09 · Tamanho: médio · Status: proposta
+Data: 2026-12-09 · Tamanho: médio · Status: implementado
 
 ## Intenção
 
@@ -141,3 +141,13 @@ Extraído com `tlpp.environment.getIncludesTLPP` do `tlpp.rpo` do appserver 24.3
 - Confirmar `type:source` com vários fontes numa chamada (documentado, mas testado só com um).
 - Confirmar que o analisador oficial aceita os fontes de teste (anotações, `using namespace tlpp.probat`).
 - A função que remove programas do RPO para o `verifica-ia` (o roteiro do `advpls` com `deleteProg` é o mesmo do `compila`, trocando a seção `[compile]`). De preferência, sem duplicar a montagem da autenticação.
+
+## Ajustes na implementação (fatos verificados)
+
+- **O PROBAT valida a descrição do `@Test`.** Com acento: `invalid character found`. Com números demais (ex.: `10% de desconto sobre 200 da 180`): `exceeded tolerance for numeric in description string`. Os exemplos usam descrições em ASCII com poucos números; o formatador dá uma dica para as duas mensagens; o `AGENTS.md` traz a regra.
+- **Local do erro:** a linha `ERRO` usa o primeiro trecho `<mensagem> on <função ou classe:método>(<fonte>) <data> <hora> line : <n>` da mensagem. Assim, um erro dentro do código testado aponta o fonte testado (ex.: `DKDESC.PRW(12)`). Erro no construtor ou no `@Setup` vem como caso da classe (`name="Class:..."`) e sai só com o nome da classe.
+- **Nomes como no XML:** fonte, classe e método saem em maiúsculas (`TEST_DKDESC:DESCONTOSIMPLES`).
+- **Analisador:** a imagem do analisador não traz o `tlpp-probat.th`. O `analisa` (`.sh` e `.ps1`) passa a copiar os `.th` de `includes/` para ela; a imagem troca os de mesmo nome pelos dela.
+- **Script do container:** o comando que roda o PROBAT ficou em `ferramentas/lib/probat-roda.sh`, copiado para o container a cada execução. O `.sh` e o `.ps1` usam o mesmo script, e o PowerShell 5.1 não precisa passar aspas internas para o Docker.
+- **`remover_do_rpo`:** logo depois de uma compilação, o appserver recusa o login por alguns segundos (`Authentication error: Server returned a non numeric value`). A função tenta 3 vezes, com 10 s de intervalo.
+- **Asserts confirmados:** `assertHasErrorLog("U_DKDESC(100, 150)", "Percentual deve estar entre 0 e 100")` confere a mensagem do `UserException`.

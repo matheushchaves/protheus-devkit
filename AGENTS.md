@@ -13,11 +13,11 @@ Kit de desenvolvimento Protheus (ADVPL/TLPP e PO UI) com ambiente Docker local. 
 | Caminho | Conteúdo |
 |---|---|
 | `docker-compose.yml`, `start.*`, `releases/`, `config/` | Ambiente Docker (license, Postgres, DBAccess, appserver, pgAdmin; Smart View opcional) |
-| `includes/` | Includes oficiais (`.ch`/`.th`) usados na compilação, os mesmos do analisador (fevereiro de 2025) |
+| `includes/` | Includes oficiais (`.ch`/`.th`) usados na compilação, os mesmos do analisador (fevereiro de 2025), mais o `tlpp-probat.th`, extraído do `tlpp.rpo` da 2510 com `tlpp.environment.getIncludesTLPP` |
 | `templates/` | Pontos de partida: `po-ui/` (Angular 21 + `FWCallApp`) e `cria-projeto` |
 | `projetos/` | Projetos criados pelo `cria-projeto` (fora do git do devkit) |
-| `ferramentas/` | Scripts para agentes (`compila`, `analisa`, `sql`, `logs`, `testa-tir`...) e utilitários (`TIDev.tlpp`, `dbmonitor.exe`) |
-| `exemplos/` | Exemplos comentados. `smartview-provedor/`: objeto de negócio do Smart View em TLPP (siga este modelo para provedores novos) |
+| `ferramentas/` | Scripts para agentes (`compila`, `analisa`, `testa-probat`, `sql`, `logs`, `testa-tir`...) e utilitários (`TIDev.tlpp`, `dbmonitor.exe`) |
+| `exemplos/` | Exemplos comentados. `smartview-provedor/`: objeto de negócio do Smart View em TLPP (siga este modelo para provedores novos). `probat/`: testes unitários com PROBAT (siga este modelo para testes novos) |
 
 ## Ambiente
 
@@ -43,11 +43,16 @@ Use os scripts de `ferramentas/`. No Windows, use as versões `.ps1` com as mesm
    - Converte fontes UTF-8 para CP1252 e avisa.
    - Erros vêm como `FONTE.PRW(linha) código mensagem`. Corrija e compile de novo.
    - Depois de um sucesso, reinicia o appserver (a compilação derruba o REST e o login do WebApp). Para várias compilações seguidas, use `--sem-reinicio` em todas menos na última.
-4. **Diagnostique** erros de execução: `ferramentas/logs.sh --erros` (ou `--linhas N`).
-5. **Consulte o banco e o dicionário** (somente leitura): `ferramentas/sql.sh "<SELECT ...>"`
+4. **Teste** (testes unitários PROBAT): `ferramentas/testa-probat.sh <teste.tlpp> [...]` (sem argumento, roda todos os testes do RPO)
+   - Compile o código e os testes antes. Cada execução leva cerca de 30 s.
+   - Cada linha: `ok`, `FALHA fonte(linha) teste - obtido X, esperado Y` ou `ERRO fonte(linha) teste - mensagem` (erro de execução, com o fonte e a linha em que aconteceu). O script sai com código 1 se algum teste falhar ou se nenhum for encontrado.
+   - Escreva os testes como em `exemplos/probat/`: em TLPP (o código testado pode ser ADVPL); classe com `@TestFixture` e `@Test` (ou `User Function`, nunca `Function`); `#include "tlpp-core.th"` e depois `#include "tlpp-probat.th"`; `using namespace tlpp.probat`; arquivo `test_<nome>.tlpp` numa pasta `test/`.
+   - A descrição do `@Test` vai sem acentos e com poucos números: o PROBAT valida e acusa `invalid character found` ou `exceeded tolerance for numeric in description string`.
+5. **Diagnostique** erros de execução: `ferramentas/logs.sh --erros` (ou `--linhas N`).
+6. **Consulte o banco e o dicionário** (somente leitura): `ferramentas/sql.sh "<SELECT ...>"`
    - Tabelas de dicionário sem sufixo: `sx2`, `sx3`, `six`, `sx6`, `sx7`, `sx9`, `sxb`...
    - Sempre filtre `d_e_l_e_t_ = ' '`; colunas em minúsculas. As consultas da skill `data-dictionary-lookup` funcionam como estão.
-6. **Teste a interface** (quando pedirem teste TIR): `ferramentas/testa-tir.sh <ROTINA>TESTSUITE.py`
+7. **Teste a interface** (quando pedirem teste TIR): `ferramentas/testa-tir.sh <ROTINA>TESTSUITE.py`
    - Gere os arquivos com a skill `tir-test-generator`. No `Setup`, use empresa `99` e filial `01`: `Setup('SIGAMDI', <data>, '99', '01')`.
    - O script completa o `config.json` (endereço, ambiente, usuário, senha). Não grave senha nele.
    - Falhou? Veja `saida.txt`, `log/` e `capturas/` em `ferramentas/.testa-tir/`. No Mac, cada teste leva minutos (navegador emulado).
