@@ -37,7 +37,7 @@ TMP="$(mktemp -d "$RAIZ/ferramentas/.analisa/execucao.XXXXXX")"
 trap 'rm -rf "$TMP"; rmdir "$RAIZ/ferramentas/.analisa" 2>/dev/null || true' EXIT
 trap 'exit 130' INT TERM
 mkdir -p "$TMP/fontes/includes" "$TMP/saida"
-# Os .th do devkit (o tlpp-probat.th não vem na imagem). A imagem troca os de mesmo nome pelos dela.
+# Os .th do devkit (tlpp-probat.th, tlpp-doc.th e tlpp-i18n.th não vêm na imagem). A imagem troca os de mesmo nome pelos dela.
 cp "$RAIZ"/includes/*.th "$TMP/fontes/includes/"
 MAPA="$TMP/saida/mapa.tsv"
 : > "$MAPA"

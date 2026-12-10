@@ -57,7 +57,7 @@ $pastaFontes = Join-Path $tmp 'fontes'
 $pastaIncludes = Join-Path $pastaFontes 'includes'
 $pastaSaida = Join-Path $tmp 'saida'
 New-Item -ItemType Directory -Force -Path $pastaIncludes, $pastaSaida | Out-Null
-# Os .th do devkit (o tlpp-probat.th não vem na imagem). A imagem troca os de mesmo nome pelos dela.
+# Os .th do devkit (tlpp-probat.th, tlpp-doc.th e tlpp-i18n.th não vêm na imagem). A imagem troca os de mesmo nome pelos dela.
 Get-ChildItem -LiteralPath (Join-Path $Raiz 'includes') -Filter '*.th' | Copy-Item -Destination $pastaIncludes -Force
 
 # Toda saída para a tela vai por Write-Host ou Out-Host: o que sobra no pipeline vira o código de retorno.

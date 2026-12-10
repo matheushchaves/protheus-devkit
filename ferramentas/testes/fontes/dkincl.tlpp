@@ -1,0 +1,62 @@
+#include "tlpp-core.th"
+#include "totvs.ch"
+#include "tlpp-rest.th"
+#include "tlpp-doc.th"
+#include "tlpp-i18n.th"
+
+// Fonte de teste do verifica-ia: usa o que so existe nos includes TLPP da 2510.
+// - tlpp-rest.th: atributo title nas anotacoes REST.
+// - tlpp-object.th: classe com 3 interfaces (o include antigo falhava).
+// - tlpp-doc.th e tlpp-i18n.th: faltavam em includes/.
+
+namespace custom.devkit.includes
+
+interface IDkUm
+    public method um() as character
+endinterface
+
+interface IDkDois
+    public method dois() as character
+endinterface
+
+interface IDkTres
+    public method tres() as character
+endinterface
+
+/*/{Protheus.doc} DkIncl
+Classe com 3 interfaces.
+@type class
+@author protheus-devkit
+@since 09/12/2026
+/*/
+class DkIncl implements IDkUm, IDkDois, IDkTres
+    public method new() constructor
+    public method um() as character
+    public method dois() as character
+    public method tres() as character
+endclass
+
+method new() class DkIncl
+return self
+
+method um() as character class DkIncl
+return "um"
+
+method dois() as character class DkIncl
+return "dois"
+
+method tres() as character class DkIncl
+return "tres"
+
+/*/{Protheus.doc} DKINCL
+Endpoint REST com o atributo title.
+@type function
+@author protheus-devkit
+@since 09/12/2026
+@return logical, sempre .T.
+/*/
+@Get(endpoint="/devkit/includes", title="Includes do devkit", description="Fonte de teste do verifica-ia")
+User Function DKINCL() as logical
+    Local oIncl := DkIncl():new() as object
+    oRest:setResponse('{"ok":"' + oIncl:um() + '"}')
+Return .T.
