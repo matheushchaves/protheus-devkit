@@ -421,7 +421,7 @@ O [TIR](https://github.com/totvs/tir) (TOTVS Interface Robot) testa telas do Web
 | `start.sh`, `start.ps1` | Geram o `.env` e o `dbaccess.ini` e sobem o ambiente |
 | `releases/` | Um `.env` por release do Protheus, com as tags das imagens |
 | `config/` | `appserver.ini` e `pgadmin-servers.json`, montados nos containers |
-| `includes/` | Includes oficiais (`.ch` e `.th`) para compilação, os mesmos do analisador (fevereiro de 2025), mais o `tlpp-probat.th` (do `tlpp.rpo` da 2510) |
+| `includes/` | Includes oficiais (`.ch` e `.th`) para compilação, os mesmos do analisador (fevereiro de 2025). Os includes TLPP (`tlpp-*.th`) vêm do `tlpp.rpo` da 2510 |
 | `templates/po-ui/` | App Angular 21 + PO UI 21 + `protheus-lib-core` 21, com o fonte `protheus/dkpoui.tlpp`, que abre o app com `FWCallApp` |
 | `templates/cria-projeto.*` | Cria um projeto novo a partir do template PO UI |
 | `projetos/` | Projetos criados pelo `cria-projeto` (fora do git do devkit; cada projeto tem o seu git) |
@@ -434,10 +434,17 @@ O [TIR](https://github.com/totvs/tir) (TOTVS Interface Robot) testa telas do Web
 Para atualizar os includes depois de trocar `ANALISADOR_TAG` em `ferramentas/ia.env`:
 
 ```bash
-docker run --rm --platform linux/amd64 -u "$(id -u):$(id -g)" -v "$PWD/includes:/out" --entrypoint sh totvsengpro/advpl-tlpp-code-analyzer:<tag> -c 'cp /bin/includes_padrao/* /out/'
+docker run --rm --platform linux/amd64 -u "$(id -u):$(id -g)" -v "$PWD/includes:/out" --entrypoint sh totvsengpro/advpl-tlpp-code-analyzer:<tag> -c 'cd /bin/includes_padrao && for f in *; do case "$f" in tlpp-*.th) ;; *) cp "$f" /out/ ;; esac; done'
 ```
 
-O `tlpp-probat.th` não vem nessa imagem. Ele sai do `tlpp.rpo` do appserver, com a função `tlpp.environment.getIncludesTLPP` (grava em `<rootpath>/includes`).
+O comando pula os includes TLPP (`tlpp-*.th`). Os da imagem são de fevereiro de 2025: o `tlpp-rest.th` não aceita `title` nas anotações REST, e o `tlpp-object.th` falha com 3 ou mais interfaces no `implements`. O `tlpp-probat.th`, o `tlpp-doc.th` e o `tlpp-i18n.th` nem vêm na imagem. O analisador usa os do devkit quando a imagem não tem o arquivo.
+
+Os includes TLPP saem do `tlpp.rpo` do appserver. Para atualizá-los depois de trocar de release:
+
+1. Monte um INI com as seções do ambiente e `[licenseclient]` de `config/appserver.ini`, mais `[general]`, `[drivers]` e `[tcp]` de `ferramentas/lib/probat.ini` (porta 1299).
+2. Copie o INI para `/opt/totvs/appserver/` no container do appserver. O `-ini=` só aceita o nome do arquivo.
+3. No container, rode `./appsrvlinux -console -consolelog -allowexit -ini=<arquivo> -run=tlpp.environment.getIncludesTLPP -env=environment` a partir de `/opt/totvs/appserver`. A função grava os `.th` em `<rootpath>/includes`.
+4. Copie `<rootpath>/includes/tlpp-*.th` para `includes/`. Apague o INI e a pasta `includes` do container.
 
 ---
 
