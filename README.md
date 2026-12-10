@@ -452,6 +452,11 @@ Os includes TLPP saem do `tlpp.rpo` do appserver. Para atualizá-los depois de t
 
 Abra uma issue ou um pull request. Mantenha as contribuições no contexto do ambiente Protheus e atualize este README quando mudar o uso, a configuração ou a manutenção do ambiente.
 
+Cada entrega traz neste README um exemplo do que ela faz:
+
+- **Recurso com tela** (WebApp, PO UI, Smart View...): uma captura em `docs/imagens/`, com texto alternativo. Prefira uma captura que o devkit consiga refazer, como a do TIR (`oHelper.Screenshot`).
+- **Ferramenta de terminal**: um exemplo da saída num bloco de texto, não uma captura. O texto pode ser copiado e buscado, e os agentes de IA conseguem lê-lo.
+
 ## Contato
 
 Dúvidas ou ajuda para configurar o ambiente: abra uma issue neste repositório ou escreva para matheushchaves@gmail.com.

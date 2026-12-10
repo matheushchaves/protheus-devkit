@@ -108,14 +108,8 @@ caso_compila() {
     checa "senha errada falha" test $rc -ne 0
     checa "senha errada explica o motivo" grep -qi "autentica" <<< "$errada"
 
-    TMPDIR="$dir/tmp" ferramenta compila "$dir/ok.prw" >> "$saida" 2>&1
-    checa "compila com reinício termina sem erro" test $? -eq 0
-    checa "REST responde depois do reinício automático" bash -c 'curl -s -m 10 -o /dev/null -w "%{http_code}" http://localhost:8081/rest/healthcheck | grep -q 200'
-
-    checa "senha nunca aparece na saída" bash -c '! grep -qF -- "$1" "$2"' _ "$senha_falsa" "$saida"
-    checa "nenhum .ini sobra no temporário" test -z "$(find "$dir/tmp" -name '*.ini' 2>/dev/null)"
-
     # Includes TLPP da 2510: title no @Get, 3 interfaces, tlpp-doc.th e tlpp-i18n.th.
+    # Antes do "compila com reinício": compilar e remover do RPO derrubam o login do WebApp.
     cp "$AQUI/fontes/dkincl.tlpp" "$dir/"
     local incl
     incl="$(TMPDIR="$dir/tmp" ferramenta compila --sem-reinicio "$dir/dkincl.tlpp" 2>&1)"
@@ -124,7 +118,22 @@ caso_compila() {
     checa "fonte com os includes TLPP da 2510 compila" test $rc -eq 0
     (source "$RAIZ/ferramentas/lib/comum.sh" && carregar_credenciais && TMPDIR="$dir/tmp" remover_do_rpo dkincl.tlpp) >> "$saida" 2>&1
     checa "fonte dos includes removido do RPO" test $? -eq 0
+
+    TMPDIR="$dir/tmp" ferramenta compila "$dir/ok.prw" >> "$saida" 2>&1
+    checa "compila com reinício termina sem erro" test $? -eq 0
+    checa "REST responde depois do reinício automático" bash -c 'curl -s -m 10 -o /dev/null -w "%{http_code}" http://localhost:8081/rest/healthcheck | grep -q 200'
+
+    checa "senha nunca aparece na saída" bash -c '! grep -qF -- "$1" "$2"' _ "$senha_falsa" "$saida"
+    checa "nenhum .ini sobra no temporário" test -z "$(find "$dir/tmp" -name '*.ini' 2>/dev/null)"
+    checa "termina com o appserver reiniciado depois do último build (login do WebApp no ar)" reiniciado_depois_do_build
     rm -rf "$dir" "$saida"
+}
+
+# Um build (compilação ou remoção do RPO) derruba o login em PO UI do WebApp (/app-root na porta 1234)
+# até o appserver reiniciar. Confere no console.log se o último start veio depois do último build.
+reiniciado_depois_do_build() {
+    (cd "$RAIZ" && docker compose exec -T appserver \
+        awk '/Using ini file/ { s = NR } /Start Build/ { b = NR } END { exit !(s > b) }' /opt/totvs/appserver/console.log)
 }
 
 caso_sql() {
